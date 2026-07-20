@@ -148,6 +148,41 @@ export default function Skills() {
             ))}
           </div>
         </motion.div>
+
+        {/* Currently Learning */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.6 }}
+          style={{ marginTop: 56 }}
+        >
+          <div className="glass-card" style={{ padding: '28px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
+            <p className="font-mono" style={{ fontSize: '0.75rem', color: 'var(--accent-purple)', letterSpacing: '0.12em', textAlign: 'center' }}>
+              CURRENTLY LEARNING
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14 }}>
+              {['System Design', 'Kubernetes', 'CI/CD', 'Microservices', 'AI Integration'].map((item, i) => (
+                <motion.div
+                  key={item}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={inView ? { opacity: 1, scale: 1 } : {}}
+                  transition={{ delay: 0.7 + i * 0.1 }}
+                  whileHover={{ y: -2, background: 'rgba(124,92,255,0.1)' }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 10,
+                    background: 'rgba(124,92,255,0.04)', border: '1px solid rgba(124,92,255,0.15)',
+                    transition: 'all 0.2s ease', cursor: 'default'
+                  }}
+                >
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent-purple)', boxShadow: '0 0 6px var(--accent-purple)' }} />
+                  <span className="font-space" style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
+                    {item}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

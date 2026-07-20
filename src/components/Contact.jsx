@@ -40,9 +40,38 @@ function ContactForm() {
   const handleSubmit = async e => {
     e.preventDefault();
     setStatus('sending');
-    await new Promise(r => setTimeout(r, 1500));
-    setStatus('success');
-    setTimeout(() => { setStatus('idle'); setForm({ name: '', email: '', subject: '', message: '' }); }, 3000);
+    
+    // Web3Forms API endpoint
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "078d65da-0075-4cab-a660-f28104fb77a2",
+          name: form.name,
+          email: form.email,
+          subject: form.subject,
+          message: form.message,
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setStatus('success');
+        setTimeout(() => { setStatus('idle'); setForm({ name: '', email: '', subject: '', message: '' }); }, 3000);
+      } else {
+        setStatus('error');
+        setTimeout(() => setStatus('idle'), 3000);
+      }
+    } catch (error) {
+      console.error(error);
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 3000);
+    }
   };
 
   const base = {
@@ -133,15 +162,6 @@ export default function Contact() {
             <ContactItem icon={GithubIcon} label="GITHUB"   value={`@${PERSONAL_INFO.github.split('/').pop()}`}   href={PERSONAL_INFO.github} />
             <ContactItem icon={LinkedinIcon} label="LINKEDIN" value={`@${PERSONAL_INFO.linkedin.split('/').pop()}`} href={PERSONAL_INFO.linkedin} />
 
-            <motion.a
-              href={PERSONAL_INFO.resumeUrl} download
-              className="btn-primary"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', marginTop: 8 }}
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Download size={14} /> Download Resume
-            </motion.a>
 
             <div style={{
               display: 'flex', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14,

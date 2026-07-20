@@ -45,6 +45,22 @@ function AchievementCard({ ach, index, inView }) {
           <p className="font-space" style={{ fontSize: '0.78rem', marginTop: 8, lineHeight: 1.6, color: 'var(--text-muted)' }}>
             {ach.description}
           </p>
+          {ach.url && (
+            <a
+              href={ach.url} target="_blank" rel="noreferrer"
+              className="font-mono"
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, padding: '6px 12px', borderRadius: 8,
+                background: 'rgba(93,169,255,0.06)', border: '1px solid rgba(93,169,255,0.15)', color: 'var(--accent-blue)',
+                textDecoration: 'none', fontSize: '0.72rem',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(93,169,255,0.12)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'rgba(93,169,255,0.06)'}
+            >
+              <ExternalLink size={11} /> View Certificate
+            </a>
+          )}
         </div>
       </div>
     </motion.div>
@@ -92,21 +108,32 @@ function ProfileCard({ profile, index, inView }) {
         </motion.a>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-        {profile.stats.map(stat => (
-          <div key={stat.label} style={{
-            textAlign: 'center', padding: '8px 4px', borderRadius: 8,
-            background: 'rgba(17,17,17,0.6)', border: '1px solid var(--border-subtle)',
-          }}>
-            <div className="font-space" style={{ fontWeight: 700, fontSize: '0.82rem', color: profile.color }}>
-              {stat.value}
+      {profile.stats ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+          {profile.stats.map(stat => (
+            <div key={stat.label} style={{
+              textAlign: 'center', padding: '8px 4px', borderRadius: 8,
+              background: 'rgba(17,17,17,0.6)', border: '1px solid var(--border-subtle)',
+            }}>
+              <div className="font-space" style={{ fontWeight: 700, fontSize: '0.82rem', color: profile.color }}>
+                {stat.value}
+              </div>
+              <div className="font-mono" style={{ fontSize: '0.6rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                {stat.label}
+              </div>
             </div>
-            <div className="font-mono" style={{ fontSize: '0.6rem', color: 'var(--text-muted)', marginTop: 2 }}>
-              {stat.label}
-            </div>
+          ))}
+        </div>
+      ) : profile.subtitle ? (
+        <div style={{
+          textAlign: 'center', padding: '12px 8px', borderRadius: 8,
+          background: 'rgba(17,17,17,0.6)', border: '1px solid var(--border-subtle)',
+        }}>
+          <div className="font-space" style={{ fontWeight: 600, fontSize: '0.9rem', color: profile.color, letterSpacing: '0.5px' }}>
+            {profile.subtitle}
           </div>
-        ))}
-      </div>
+        </div>
+      ) : null}
 
       <p className="font-space" style={{ fontSize: '0.75rem', lineHeight: 1.55, color: 'var(--text-muted)' }}>
         {profile.description}
@@ -215,8 +242,8 @@ export default function Achievements() {
           ))}
         </div>
 
-        {/* ── Coding Profiles ── */}
-        <SectionHead tag="Coding Profiles" title="Where I" blue="Code" inView={inView} delay={0.1} />
+        {/* ── Developer Profiles ── */}
+        <SectionHead tag="Developer Profiles" title="Coding," blue="Collaboration & Networking" inView={inView} delay={0.1} />
         <div className="grid-4" style={{ marginBottom: 72 }}>
           {CODING_PROFILES.map((p, i) => (
             <ProfileCard key={p.platform} profile={p} index={i} inView={inView} />
