@@ -329,6 +329,7 @@ export const ACHIEVEMENTS = [
     icon: '🚀',
     type: 'hackathon',
     highlight: false,
+    url: 'https://drive.google.com/drive/folders/1rVsRy37nZC_v1zY6QiyHKi2ifYToDD4K?usp=sharing',
   },
   {
     title: 'Top 33.29% — LeetCode',
