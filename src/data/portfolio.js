@@ -142,7 +142,7 @@ export const EXPERIENCE = [
     company: 'Aptitude Guru Hem',
     role: 'MERN Stack Intern',
     period: 'Dec 2025 - Jan 2026',
-    duration: '1 month Internship',
+    duration: '1 Month Internship',
     description:
       'Developed full-stack web applications using the MERN stack by building responsive user interfaces, designing RESTful APIs, implementing CRUD operations, and integrating frontend components with backend services.',
     highlights: [
