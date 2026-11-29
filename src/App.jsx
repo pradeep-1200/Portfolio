@@ -1,5 +1,6 @@
 import './index.css';
-import SpaceBackground from './components/SpaceBackground';
+import { FocusProvider } from './context/FocusContext';
+import Backdrop from './components/Backdrop';
 import MouseGlow from './components/MouseGlow';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -10,44 +11,36 @@ import Experience from './components/Experience';
 import Achievements from './components/Achievements';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-
-function Divider() {
-  return (
-    <div className="content-wrap">
-      <div className="divider" />
-    </div>
-  );
-}
+import CommandPalette from './components/CommandPalette';
 
 export default function App() {
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--bg-primary)' }}>
-      {/* Layer 0: Space canvas */}
-      <SpaceBackground />
+    <FocusProvider>
+      <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--bg-primary)' }}>
+        {/* Layer 0: Quiet Dark ambient backdrop */}
+        <Backdrop />
 
-      {/* Layer 1: Mouse glow */}
-      <MouseGlow />
+        {/* Layer 1: Subtle cursor glow */}
+        <MouseGlow />
 
-      {/* Layer 2: All content */}
-      <div style={{ position: 'relative', zIndex: 2 }}>
-        <Navbar />
-        <main>
-          <Hero />
-          <Divider />
-          <About />
-          <Divider />
-          <Skills />
-          <Divider />
-          <Projects />
-          <Divider />
-          <Experience />
-          <Divider />
-          <Achievements />
-          <Divider />
-          <Contact />
-        </main>
-        <Footer />
+        {/* Layer 2: Sticky index rail + main content */}
+        <div className="app-shell" style={{ position: 'relative', zIndex: 2 }}>
+          <Navbar />
+          <div className="app-main">
+            <main>
+              <Hero />
+              <About />
+              <Skills />
+              <Projects />
+              <Experience />
+              <Achievements />
+              <Contact />
+            </main>
+            <Footer />
+          </div>
+        </div>
+        <CommandPalette />
       </div>
-    </div>
+    </FocusProvider>
   );
 }

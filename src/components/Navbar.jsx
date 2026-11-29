@@ -1,29 +1,42 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
-import { Menu, X, Download } from 'lucide-react';
+import { useScrollSpy } from '../hooks/useScrollSpy';
+import { useFocus } from '../context/useFocus';
+import ResumeMenu from './ui/ResumeMenu';
+import { GithubIcon, LinkedinIcon, LeetcodeIcon } from './Icons';
+
+const INDEX_LINKS = NAV_LINKS.filter((l) => l.href !== '#home');
+
+const SOCIAL_LINKS = [
+  { label: 'GitHub', href: PERSONAL_INFO.github, Icon: GithubIcon },
+  { label: 'LinkedIn', href: PERSONAL_INFO.linkedin, Icon: LinkedinIcon },
+  { label: 'LeetCode', href: PERSONAL_INFO.leetcode, Icon: LeetcodeIcon },
+];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState('home');
+  const active = useScrollSpy(120);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const { setPaletteOpen } = useFocus();
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 50);
-      // Update active section
-      const sections = NAV_LINKS.map(l => l.href.replace('#', ''));
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && window.scrollY >= el.offsetTop - 120) {
-          setActive(sections[i]);
-          break;
-        }
-      }
+    if (!mobileOpen) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
 
   const handleNavClick = (href) => {
     setMobileOpen(false);
@@ -34,137 +47,481 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="fixed top-0 left-0 right-0 z-50"
+      {/* Desktop Sticky Left Index Rail (>= 1024px) */}
+      <aside
+        aria-label="Primary navigation"
+        className="hidden lg:flex flex-col justify-between sticky top-0 h-screen"
         style={{
-          background: scrolled
-            ? 'rgba(5,5,5,0.85)'
-            : 'transparent',
-          backdropFilter: scrolled ? 'blur(24px)' : 'none',
-          borderBottom: scrolled ? '1px solid rgba(255,255,255,0.05)' : 'none',
-          transition: 'all 0.4s ease',
+          padding: '32px 24px',
+          borderRight: '1px solid var(--line)',
+          background: 'rgba(7, 8, 11, 0.72)',
+          backdropFilter: 'blur(12px)',
+          zIndex: 30,
         }}
       >
-        <div className="content-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16, paddingBottom: 16 }}>
-          {/* Logo */}
-          <motion.a
+        {/* Top: Monogram + Identity */}
+        <div>
+          <a
             href="#home"
-            onClick={() => handleNavClick('#home')}
-            className="flex items-center gap-2 cursor-pointer select-none"
-            whileHover={{ scale: 1.05 }}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('#home');
+            }}
+            className="focus-ring flex items-center gap-3 group"
+            style={{ textDecoration: 'none', borderRadius: '12px' }}
           >
-            <span
-              className="font-mono text-xl font-bold"
+            <div
+              className="font-space flex items-center justify-center shrink-0"
               style={{
-                color: 'var(--accent-blue)',
-                textShadow: '0 0 20px rgba(93,169,255,0.4)',
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                border: '1px solid var(--line-strong)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                letterSpacing: '-0.02em',
               }}
             >
-              &lt; /&gt;
-            </span>
-            <span className="font-space font-semibold text-sm tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-              PRADEEP
-            </span>
-          </motion.a>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map(link => (
-              <button
-                key={link.label}
-                onClick={() => handleNavClick(link.href)}
-                className="relative font-space text-sm font-medium transition-colors duration-200"
+              PP
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div
+                className="font-space"
                 style={{
-                  color: active === link.href.replace('#', '')
-                    ? 'var(--accent-blue)'
-                    : 'var(--text-muted)',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '4px 0',
+                  fontSize: '0.95rem',
+                  fontWeight: 500,
+                  color: 'var(--text-primary)',
+                  lineHeight: 1.25,
                 }}
               >
-                {link.label}
-                {active === link.href.replace('#', '') && (
-                  <motion.span
-                    layoutId="activeNav"
-                    className="absolute -bottom-1 left-0 right-0 h-px"
-                    style={{ background: 'var(--accent-blue)' }}
-                  />
-                )}
-              </button>
+                {PERSONAL_INFO.name}
+              </div>
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '0.68rem',
+                  color: 'var(--text-muted)',
+                  letterSpacing: '0.06em',
+                  marginTop: '2px',
+                }}
+              >
+                Full Stack · Flutter
+              </div>
+            </div>
+          </a>
+        </div>
+
+        {/* Middle: Numbered Vertical Index + Scroll Progress Line */}
+        <nav aria-label="Section index" style={{ position: 'relative', paddingLeft: '14px' }}>
+          {/* 1px vertical scroll-progress track */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: '6px',
+              bottom: '6px',
+              width: '1px',
+              background: 'var(--line)',
+            }}
+          >
+            <motion.div
+              style={{
+                width: '100%',
+                height: '100%',
+                background: 'var(--accent)',
+                scaleY: scrollYProgress,
+                transformOrigin: 'top',
+              }}
+            />
+          </div>
+
+          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {INDEX_LINKS.map((link, idx) => {
+              const id = link.href.replace('#', '');
+              const isActive = active === id;
+              const num = String(idx + 1).padStart(2, '0');
+
+              return (
+                <li key={link.href} style={{ position: 'relative' }}>
+                  {isActive && (
+                    <motion.span
+                      layoutId="railActiveMarker"
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        left: '-14.5px',
+                        top: '50%',
+                        marginTop: '-8px',
+                        width: '2px',
+                        height: '16px',
+                        background: 'var(--accent)',
+                        borderRadius: '1px',
+                      }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+
+                  <a
+                    href={link.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(link.href);
+                    }}
+                    className="focus-ring"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      padding: '8px 10px',
+                      borderRadius: '10px',
+                      textDecoration: 'none',
+                      color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
+                      fontSize: '0.875rem',
+                      fontWeight: isActive ? 500 : 400,
+                      transition: 'color 0.2s ease',
+                    }}
+                  >
+                    <span
+                      className="font-mono"
+                      style={{
+                        fontSize: '0.7rem',
+                        color: isActive ? 'var(--accent)' : 'var(--text-muted)',
+                        letterSpacing: '0.08em',
+                      }}
+                    >
+                      {num}
+                    </span>
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Bottom: Status + Command Palette hint + Resume Menu + Socials */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '6px 11px',
+                borderRadius: '9999px',
+                border: '1px solid var(--line)',
+                background: 'var(--bg-card)',
+                fontSize: '0.7rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  background: 'var(--accent)',
+                  flexShrink: 0,
+                }}
+              />
+              <span>Available</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="font-mono focus-ring"
+              style={{
+                padding: '5px 10px',
+                borderRadius: '9999px',
+                border: '1px solid var(--line)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-muted)',
+                fontSize: '11px',
+                cursor: 'pointer',
+              }}
+            >
+              ⌘K
+            </button>
+          </div>
+
+          <ResumeMenu variant="full" align="left" direction="up" />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '2px' }}>
+            {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="focus-ring"
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--line)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-secondary)',
+                  textDecoration: 'none',
+                  transition: 'border-color 0.2s ease, color 0.2s ease',
+                }}
+              >
+                <Icon size={14} />
+              </a>
             ))}
           </div>
-
-          {/* CTA */}
-          <div className="hidden md:flex items-center gap-3">
-            <motion.a
-              href={PERSONAL_INFO.resumeUrl}
-              download
-              className="btn-secondary flex items-center gap-2"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              style={{ fontSize: '0.78rem', padding: '8px 18px' }}
-            >
-              <Download size={13} />
-              Resume
-            </motion.a>
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden p-2"
-            style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer' }}
-            onClick={() => setMobileOpen(v => !v)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
-      </motion.nav>
+      </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Slim Top Bar (< 1024px) */}
+      <header
+        className="lg:hidden sticky top-0 z-40"
+        style={{
+          background: 'rgba(7, 8, 11, 0.85)',
+          backdropFilter: 'blur(16px)',
+          borderBottom: '1px solid var(--line)',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '12px 20px',
+          }}
+        >
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('#home');
+            }}
+            className="focus-ring flex items-center gap-2.5"
+            style={{ textDecoration: 'none', borderRadius: '10px' }}
+          >
+            <span
+              className="font-space flex items-center justify-center"
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '10px',
+                border: '1px solid var(--line-strong)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+              }}
+            >
+              PP
+            </span>
+            <span
+              className="font-space"
+              style={{
+                fontSize: '0.9rem',
+                fontWeight: 500,
+                color: 'var(--text-primary)',
+              }}
+            >
+              {PERSONAL_INFO.name}
+            </span>
+          </a>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="font-mono focus-ring"
+              style={{
+                padding: '7px 11px',
+                borderRadius: '9999px',
+                border: '1px solid var(--line)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-secondary)',
+                fontSize: '11px',
+                cursor: 'pointer',
+              }}
+            >
+              ⌘K
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              className="focus-ring"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '9999px',
+                border: '1px solid var(--line-strong)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                fontSize: '0.8rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <Menu size={15} />
+              <span>Menu</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Full-Screen Sheet */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="fixed inset-0 z-40 flex flex-col"
-            style={{ background: 'rgba(5,5,5,0.97)', backdropFilter: 'blur(24px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="lg:hidden fixed inset-0 z-50 flex flex-col justify-between"
+            style={{
+              background: '#07080B',
+              padding: '20px 24px 32px',
+              overflowY: 'auto',
+            }}
           >
-            <div className="flex flex-col items-center justify-center h-full gap-8">
-              {NAV_LINKS.map((link, i) => (
-                <motion.button
-                  key={link.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.07 }}
-                  onClick={() => handleNavClick(link.href)}
-                  className="font-space text-2xl font-semibold"
-                  style={{
-                    color: active === link.href.replace('#', '') ? 'var(--accent-blue)' : 'var(--text-primary)',
-                    background: 'none', border: 'none', cursor: 'pointer',
-                  }}
-                >
-                  {link.label}
-                </motion.button>
-              ))}
-              <motion.a
-                href={PERSONAL_INFO.resumeUrl}
-                download
-                className="btn-primary flex items-center gap-2 mt-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
+            {/* Sheet header */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <span
+                className="font-space flex items-center justify-center"
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--line-strong)',
+                  background: 'var(--bg-card)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                }}
               >
-                <Download size={14} />
-                Download Resume
-              </motion.a>
+                PP
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="focus-ring"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--line-strong)',
+                  background: 'var(--bg-card)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={15} />
+                <span>Close</span>
+              </button>
+            </div>
+
+            {/* Large numbered links */}
+            <nav aria-label="Mobile sections" style={{ margin: '24px 0' }}>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {INDEX_LINKS.map((link, idx) => {
+                  const id = link.href.replace('#', '');
+                  const isActive = active === id;
+                  const num = String(idx + 1).padStart(2, '0');
+
+                  return (
+                    <li key={link.href}>
+                      <button
+                        type="button"
+                        onClick={() => handleNavClick(link.href)}
+                        className="focus-ring font-space"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'baseline',
+                          gap: '14px',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: '6px 0',
+                          fontSize: 'clamp(2rem, 8vw, 3rem)',
+                          fontWeight: 500,
+                          letterSpacing: '-0.03em',
+                          lineHeight: 1.15,
+                          color: isActive ? 'var(--accent)' : 'var(--text-primary)',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <span
+                          className="font-mono"
+                          style={{
+                            fontSize: '0.78rem',
+                            color: isActive ? 'var(--accent)' : 'var(--text-muted)',
+                            letterSpacing: '0.1em',
+                          }}
+                        >
+                          {num}
+                        </span>
+                        <span>{link.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* Bottom: Resume menu + Socials */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <ResumeMenu variant="full" align="left" direction="up" />
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    className="focus-ring"
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '9999px',
+                      border: '1px solid var(--line-strong)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--text-secondary)',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <Icon size={16} />
+                  </a>
+                ))}
+              </div>
             </div>
           </motion.div>
         )}

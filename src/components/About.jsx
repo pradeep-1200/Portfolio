@@ -1,203 +1,381 @@
 import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { AnimatedCount } from '../hooks/useAnimations';
+import { useInView } from 'framer-motion';
+import { MapPin } from 'lucide-react';
 import { PERSONAL_INFO, STATS, EDUCATION } from '../data/portfolio';
-import { GraduationCap, Layers, Smartphone, Brain } from 'lucide-react';
+import { AnimatedCount } from '../hooks/useAnimations';
+import { useClock } from '../hooks/useClock';
+import SpotlightCard from './ui/SpotlightCard';
+import Reveal from './ui/Reveal';
+import SectionHead from './ui/SectionHead';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, delay: i * 0.1, ease: [0.25, 0.46, 0.45, 0.94] },
-  }),
-};
+const STACK_PILLS = [
+  'React',
+  'Node.js',
+  'Express.js',
+  'MongoDB',
+  'Flutter',
+  'Firebase',
+  'Python',
+  'Docker',
+];
 
-function StatCard({ stat, index }) {
+const PRINCIPLES = [
+  {
+    title: 'Ship end-to-end',
+    note: 'From database schema and APIs to responsive web and mobile UI.',
+  },
+  {
+    title: 'Real-time by default',
+    note: 'Responsive state sync with Socket.IO, Firebase, and clean data flows.',
+  },
+  {
+    title: 'Security-minded',
+    note: 'Authenticated routes, RBAC, local encryption, and static analysis.',
+  },
+];
+
+function StatCell({ stat }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
-  return (
-    <motion.div
-      ref={ref}
-      custom={index}
-      variants={fadeUp}
-      initial="hidden"
-      animate={inView ? 'visible' : 'hidden'}
-      className="glass-card p-5 text-center"
-      whileHover={{ scale: 1.04, y: -4 }}
-    >
-      <div className="font-space font-bold text-3xl" style={{ color: 'var(--accent-blue)' }}>
-        {inView ? (
-          <AnimatedCount end={stat.value} duration={2500} suffix={stat.suffix} separator="," />
-        ) : '0'}
-      </div>
-      <div className="font-space text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{stat.label}</div>
-    </motion.div>
-  );
-}
 
-function HighlightBadge({ icon: Icon, label }) {
   return (
-    <div
+    <SpotlightCard
       style={{
-        display: 'inline-flex', alignItems: 'center', gap: 8,
-        padding: '8px 12px', borderRadius: 10,
-        background: 'rgba(93,169,255,0.06)', border: '1px solid rgba(93,169,255,0.12)',
+        padding: '24px',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        gap: '12px',
       }}
     >
-      <Icon size={13} style={{ color: 'var(--accent-blue)', flexShrink: 0 }} />
-      <span className="font-space" style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
-        {label}
-      </span>
-    </div>
+      <div
+        ref={ref}
+        className="font-space"
+        style={{
+          fontSize: '48px',
+          fontWeight: 500,
+          letterSpacing: '-0.03em',
+          lineHeight: 1,
+          color: 'var(--text-primary)',
+        }}
+      >
+        {inView ? (
+          <AnimatedCount end={stat.value} duration={2200} suffix="" separator="," />
+        ) : (
+          '0'
+        )}
+        {stat.suffix && (
+          <span style={{ color: 'var(--accent)' }}>{stat.suffix}</span>
+        )}
+      </div>
+      <div
+        className="font-mono"
+        style={{
+          fontSize: '11px',
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+        }}
+      >
+        {stat.label}
+      </div>
+    </SpotlightCard>
   );
 }
 
 export default function About() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
+  const istTime = useClock();
 
   return (
-    <section id="about" className="section-padding" style={{ position: 'relative' }}>
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="section-padding"
+      style={{ position: 'relative' }}
+    >
       <div className="content-wrap">
-        {/* Header */}
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          style={{ marginBottom: 56 }}
-        >
-          <p className="section-subtitle" style={{ marginBottom: 12 }}>01 — About</p>
-          <h2 className="section-title">
-            Who I <span className="gradient-text-blue">Am</span>
-          </h2>
-        </motion.div>
-
-        {/* Two-column layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 64, alignItems: 'start' }}>
-
-          {/* Left — Terminal + Stats */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-            {/* Terminal card */}
-            <motion.div
-              custom={0} variants={fadeUp} initial="hidden"
-              animate={inView ? 'visible' : 'hidden'}
+        <Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {/* Bio: 7 cols x 2 rows */}
+            <SpotlightCard
+              className="md:col-span-7 md:row-span-2"
+              style={{
+                padding: '32px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '24px',
+              }}
             >
-              <div style={{
-                borderRadius: 20, overflow: 'hidden', maxWidth: 420,
-                background: 'linear-gradient(135deg, #0d1117 0%, #111827 50%, #0d1117 100%)',
-                border: '1px solid rgba(93,169,255,0.12)',
-              }}>
-                <div style={{ padding: '16px 20px 20px' }}>
-                  <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-                    {['#FF5F57','#FEBC2E','#28C840'].map(c => (
-                      <div key={c} style={{ width: 12, height: 12, borderRadius: '50%', background: c, opacity: 0.8 }} />
-                    ))}
-                  </div>
-                  <div className="font-mono" style={{ fontSize: '0.78rem', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {[
-                      { prompt: '$ ', code: 'whoami', color: 'var(--accent-blue)' },
-                      { prompt: '',   code: 'Pradeep P', color: 'var(--text-primary)' },
-                      { prompt: '$ ', code: 'cat skills.txt', color: 'var(--accent-blue)' },
-                      { prompt: '',   code: 'MERN | Flutter | DSA', color: '#7C5CFF' },
-                      { prompt: '$ ', code: 'echo $PASSION', color: 'var(--accent-blue)' },
-                      { prompt: '',   code: '"Building things that matter"', color: '#5DA9FF' },
-                    ].map((line, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={inView ? { opacity: 1, x: 0 } : {}}
-                        transition={{ delay: 0.3 + i * 0.12 }}
-                        style={{ color: line.color }}
-                      >
-                        <span style={{ color: '#5DA9FF', opacity: 0.5 }}>{line.prompt}</span>
-                        {line.code}
-                      </motion.div>
-                    ))}
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={inView ? { opacity: 1 } : {}}
-                      transition={{ delay: 1.2 }}
-                      style={{ color: 'var(--accent-blue)' }}
-                    >
-                      <span style={{ color: '#5DA9FF', opacity: 0.5 }}>$ </span>
-                      <span style={{ animation: 'cursorBlink 1s step-end infinite' }}>▌</span>
-                    </motion.div>
-                  </div>
+              <div>
+                <SectionHead
+                  id="about-heading"
+                  n="01"
+                  label="About"
+                  title="Engineer by craft,"
+                  em="builder"
+                />
+                <p
+                  style={{
+                    color: 'var(--text-secondary)',
+                    fontSize: '1rem',
+                    lineHeight: 1.75,
+                  }}
+                >
+                  {PERSONAL_INFO.about}
+                </p>
+              </div>
+            </SpotlightCard>
+
+            {/* Location + clock: 5 cols */}
+            <SpotlightCard
+              className="md:col-span-5"
+              style={{
+                padding: '24px 28px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
+              <div>
+                <div
+                  className="font-mono"
+                  style={{
+                    fontSize: '11px',
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: 'var(--text-muted)',
+                    marginBottom: '6px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <MapPin size={12} style={{ color: 'var(--accent)' }} />
+                  <span>Based in</span>
+                </div>
+                <div
+                  className="font-space"
+                  style={{
+                    fontSize: '1.05rem',
+                    fontWeight: 500,
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  Coimbatore, Tamil Nadu
                 </div>
               </div>
-            </motion.div>
 
-            {/* Stats grid */}
-            <div className="grid-2">
-              {STATS.map((stat, i) => <StatCard key={stat.label} stat={stat} index={i + 1} />)}
-            </div>
-          </div>
-
-          {/* Right — Text */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-            <motion.p
-              custom={1} variants={fadeUp} initial="hidden"
-              animate={inView ? 'visible' : 'hidden'}
-              className="font-space"
-              style={{ fontSize: '0.95rem', lineHeight: 2, color: 'var(--text-secondary)' }}
-            >
-              {PERSONAL_INFO.about}
-            </motion.p>
-
-            {/* Expertise */}
-            <motion.div custom={2} variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
-              <p className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 12 }}>
-                EXPERTISE
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {[
-                  { icon: Layers,     label: 'Full Stack Development' },
-                  { icon: Smartphone, label: 'Flutter / Mobile Apps' },
-                  { icon: Brain,      label: 'Data Structures & Algorithms' },
-                  { icon: Layers,     label: 'MERN Stack' },
-                  { icon: Layers,     label: 'REST API Design' },
-                  { icon: Layers,     label: 'React & Node.js' },
-                ].map(h => <HighlightBadge key={h.label} icon={h.icon} label={h.label} />)}
+              <div className="text-right shrink-0">
+                <div
+                  className="font-mono"
+                  style={{
+                    fontSize: '1.35rem',
+                    fontWeight: 500,
+                    color: 'var(--text-primary)',
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.1,
+                  }}
+                >
+                  {istTime}
+                </div>
+                <div
+                  className="font-mono"
+                  style={{
+                    fontSize: '11px',
+                    letterSpacing: '0.12em',
+                    color: 'var(--text-muted)',
+                    marginTop: '4px',
+                  }}
+                >
+                  IST
+                </div>
               </div>
-            </motion.div>
+            </SpotlightCard>
 
-            {/* Education */}
-            <motion.div custom={3} variants={fadeUp} initial="hidden" animate={inView ? 'visible' : 'hidden'}>
-              <p className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.1em', marginBottom: 16 }}>
-                EDUCATION
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {EDUCATION.map((edu, i) => (
-                  <div key={i} style={{
-                    display: 'flex', alignItems: 'flex-start', gap: 12,
-                    padding: 16, borderRadius: 12,
-                    background: 'rgba(17,17,17,0.6)', border: '1px solid var(--border-subtle)',
-                  }}>
-                    <GraduationCap size={15} style={{ color: 'var(--accent-blue)', marginTop: 2, flexShrink: 0 }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                        <p className="font-space" style={{ fontWeight: 500, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
-                          {edu.institution}
-                        </p>
-                        <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)', flexShrink: 0 }}>
-                          {edu.period}
-                        </span>
+            {/* Education: 5 cols */}
+            <SpotlightCard
+              className="md:col-span-5"
+              style={{
+                padding: '24px 28px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '11px',
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                Education
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {EDUCATION.map((edu) => (
+                  <div
+                    key={`${edu.institution}-${edu.degree}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '10px',
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: '7px',
+                        height: '7px',
+                        borderRadius: '50%',
+                        marginTop: '7px',
+                        flexShrink: 0,
+                        background:
+                          edu.type === 'college'
+                            ? 'var(--accent)'
+                            : 'var(--line-strong)',
+                      }}
+                    />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          color: 'var(--text-primary)',
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {edu.institution}
                       </div>
-                      <p className="font-space" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                      <div
+                        style={{
+                          fontSize: '0.82rem',
+                          color: 'var(--text-secondary)',
+                          marginTop: '2px',
+                        }}
+                      >
                         {edu.degree}
-                      </p>
-                      <span className="tag" style={{ fontSize: '0.68rem', padding: '2px 8px', display: 'inline-block', marginTop: 8 }}>
-                        {edu.score}
-                      </span>
+                      </div>
+                      <div
+                        className="font-mono"
+                        style={{
+                          fontSize: '11px',
+                          letterSpacing: '0.06em',
+                          color: 'var(--text-muted)',
+                          marginTop: '4px',
+                        }}
+                      >
+                        {edu.period} · {edu.score}
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </SpotlightCard>
+
+            {/* Stat x4: 3 cols each on desktop */}
+            {STATS.map((stat) => (
+              <div key={stat.label} className="md:col-span-6 lg:col-span-3">
+                <StatCell stat={stat} />
+              </div>
+            ))}
+
+            {/* Stack: 6 cols */}
+            <SpotlightCard
+              className="md:col-span-6"
+              style={{
+                padding: '24px 28px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '11px',
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                Core Stack
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {STACK_PILLS.map((item) => (
+                  <span key={item} className="tag">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </SpotlightCard>
+
+            {/* Principles: 6 cols */}
+            <SpotlightCard
+              className="md:col-span-6"
+              style={{
+                padding: '24px 28px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+              }}
+            >
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '11px',
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                Principles
+              </div>
+              <ul
+                style={{
+                  listStyle: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                }}
+              >
+                {PRINCIPLES.map((p) => (
+                  <li
+                    key={p.title}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: '10px',
+                      fontSize: '0.88rem',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <span style={{ color: 'var(--accent)', flexShrink: 0 }}>—</span>
+                    <span>
+                      <strong
+                        style={{
+                          color: 'var(--text-primary)',
+                          fontWeight: 500,
+                        }}
+                      >
+                        {p.title}
+                      </strong>{' '}
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        · {p.note}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </SpotlightCard>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

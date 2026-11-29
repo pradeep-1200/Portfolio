@@ -1,15 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function MouseGlow() {
   const glowRef = useRef(null);
+  const [enabled] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia('(hover: none)').matches
+  );
 
   useEffect(() => {
+    if (!enabled) return;
     const glow = glowRef.current;
     if (!glow) return;
 
     let rafId;
-    let targetX = 0, targetY = 0;
-    let currentX = 0, currentY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
 
     const onMove = (e) => {
       targetX = e.clientX;
@@ -33,17 +39,21 @@ export default function MouseGlow() {
       window.removeEventListener('mousemove', onMove);
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div
       ref={glowRef}
+      aria-hidden="true"
       className="fixed pointer-events-none z-10"
       style={{
-        width: 350,
-        height: 350,
+        width: 360,
+        height: 360,
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(93,169,255,0.04) 0%, transparent 70%)',
+        background:
+          'radial-gradient(circle, rgba(94, 234, 212, 0.03) 0%, transparent 70%)',
         transform: 'translate(-50%, -50%)',
         transition: 'opacity 0.3s ease',
       }}

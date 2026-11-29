@@ -7,7 +7,7 @@
 import { useState, useEffect, useRef } from 'react';
 
 // ── Animated counter (replaces react-countup) ──────────────
-export function useCountUp(end, { duration = 2000, start = 0, decimals = 0 } = {}) {
+function useCountUp(end, { duration = 2000, start = 0, decimals = 0 } = {}) {
   const [value, setValue] = useState(start);
   const frameRef = useRef(null);
 
@@ -67,8 +67,10 @@ export function TypeWriter({ sequences, speed = 60, deleteSpeed = 35, pauseMs = 
           setDisplay(d => d.slice(0, -1));
         }, deleteSpeed);
       } else {
-        setSeqIdx(i => i + 1);
-        setPhase('typing');
+        timeoutRef.current = setTimeout(() => {
+          setSeqIdx(i => i + 1);
+          setPhase('typing');
+        }, deleteSpeed);
       }
     }
 

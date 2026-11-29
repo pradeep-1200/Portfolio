@@ -15,6 +15,8 @@ export const PERSONAL_INFO = {
     'Mobile App Developer',
   ],
   tagline: 'Building scalable, elegant digital experiences from concept to deployment.',
+  summary:
+    'Aspiring Software Engineer with hands-on experience in full-stack web and mobile application development. Passionate about building scalable software, solving real-world problems, and continuously learning modern technologies to create impactful solutions.',
   about: `I'm a passionate developer from Sri Eshwar College of Engineering, specializing in full-stack web and mobile development. I build scalable, performant applications using the MERN stack and Flutter, with a strong foundation in DSA and system design. I thrive on solving complex problems and delivering polished user experiences.`,
   email: 'pradeepofficial@gmail.com',
   phone: '+91 6383608976',
@@ -23,14 +25,30 @@ export const PERSONAL_INFO = {
   linkedin: 'https://linkedin.com/in/pradeep-p-sece',
   leetcode: 'https://leetcode.com/u/Pradeep_129/',
   skillrack: 'https://www.skillrack.com/faces/resume.xhtml?id=515026&key=d076f1612d9df2fbd128810aab7d4f3d9b7a853c',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: encodeURI("/Pradeep's Resume.pdf"),
+  resumes: [
+    {
+      id: 'general',
+      label: 'General Resume',
+      note: 'Projects, internships, skills',
+      href: encodeURI("/Pradeep's Resume.pdf"),
+      file: 'Pradeep_P_Resume.pdf',
+    },
+    {
+      id: 'college',
+      label: 'College Resume',
+      note: 'Placement / academic format',
+      href: encodeURI("/Pradeep's College Resume.pdf"),
+      file: 'Pradeep_P_College_Resume.pdf',
+    },
+  ],
 };
 
 export const STATS = [
   { label: 'Projects Built', value: 25, suffix: '+' },
-  { label: 'Hackathons', value: 10, suffix: '+' },
-  { label: 'Leetcode Problems Solved', value: 250, suffix: '+' },
-  { label: 'Certifications', value: 6, suffix: '' },
+  { label: 'Hackathons', value: 9, suffix: '+' },
+  { label: 'Leetcode Problems Solved', value: 290, suffix: '+' },
+  { label: 'Certifications', value: 7, suffix: '' },
 ];
 
 export const EDUCATION = [
@@ -159,6 +177,50 @@ export const EXPERIENCE = [
 
 export const PROJECTS = [
   {
+    id: 'diana',
+    title: 'Diana',
+    subtitle: 'Interactive Desktop Pet',
+    description:
+      'Windows desktop companion with sprite animation, a mood and memory system, and a Rust physics engine for drag, gravity and taskbar collision, built to stay light on battery and RAM.',
+    longDescription:
+      'Windows desktop companion with sprite animation, a mood and memory system, and a Rust physics engine for drag, gravity and taskbar collision, built to stay light on battery and RAM.',
+    tech: ['Tauri', 'Rust', 'TypeScript', 'SQLite'],
+    features: [
+      'Sprite animation',
+      'Mood and memory system',
+      'Rust physics engine for drag, gravity and taskbar collision',
+      'Built to stay light on battery and RAM',
+    ],
+    github: 'https://github.com/pradeep-1200/Diana-.git',
+    live: null,
+    date: 'November 2026',
+    tags: ['Desktop', 'Rust', 'Tauri'],
+    color: '#C4B5FD',
+    featured: true,
+  },
+  {
+    id: 'maram-milk',
+    title: 'Maram Milk',
+    subtitle: 'Franchise Management System',
+    description:
+      'Milk franchise management system for delivery staff attendance, inventory tracking, route assignments, petrol allowances, financial ledgers, and end-of-day bottle reconciliation with inventory validation.',
+    longDescription:
+      'Milk franchise management system for delivery staff attendance, inventory tracking, route assignments, petrol allowances, financial ledgers, and end-of-day bottle reconciliation with inventory validation.',
+    tech: ['Flutter', 'Dart', 'Riverpod', 'Node.js', 'TypeScript', 'Express.js', 'PostgreSQL', 'Prisma'],
+    features: [
+      'Delivery staff attendance',
+      'Inventory tracking and route assignments',
+      'Petrol allowances and financial ledgers',
+      'End-of-day bottle reconciliation with inventory validation',
+    ],
+    github: 'https://github.com/pradeep-1200/Maram-Milk-Franchise.git',
+    live: null,
+    date: 'October 2026',
+    tags: ['Flutter', 'Full Stack', 'PostgreSQL'],
+    color: '#22D3EE',
+    featured: true,
+  },
+  {
     id: 'aclc',
     title: 'ACLC',
     subtitle: 'Adaptive Cognitive Learning Classroom',
@@ -177,7 +239,7 @@ export const PROJECTS = [
     live: null,
     date: 'January 2026',
     tags: ['Full Stack', 'Accessibility', 'MERN'],
-    color: '#FF6B35',
+    color: '#38BDF8',
     featured: true,
   },
   {
@@ -199,7 +261,7 @@ export const PROJECTS = [
     live: null,
     date: 'December 2025',
     tags: ['Flutter', 'Full Stack', 'Firebase'],
-    color: '#FF9900',
+    color: '#2DD4BF',
     featured: true,
   },
   {
@@ -222,8 +284,8 @@ export const PROJECTS = [
     live: null,
     date: 'May 2026',
     tags: ['Full Stack', 'EdTech', 'MERN'],
-    color: '#7C5CFF',
-    featured: true,
+    color: '#818CF8',
+    featured: false,
   },
   {
     id: 'apk-analyzer',
@@ -244,8 +306,8 @@ export const PROJECTS = [
     live: null,
     date: 'June 2026',
     tags: ['Python', 'Security', 'Android'],
-    color: '#A435F0',
-    featured: true,
+    color: '#A78BFA',
+    featured: false,
   },
   {
     id: 'pulselink',
@@ -266,7 +328,7 @@ export const PROJECTS = [
     live: null,
     date: 'July 2026',
     tags: ['Flutter', 'Mobile', 'Offline'],
-    color: '#00EA64',
+    color: '#4ADE80',
     featured: false,
   },
   {
@@ -289,7 +351,7 @@ export const PROJECTS = [
     live: null,
     date: 'October 2025',
     tags: ['Full Stack', 'Real-time', 'MERN'],
-    color: '#5DA9FF',
+    color: '#60A5FA',
     featured: false,
   },
   // ── Add more projects below this comment ──
@@ -332,9 +394,9 @@ export const ACHIEVEMENTS = [
     url: 'https://drive.google.com/drive/folders/1rVsRy37nZC_v1zY6QiyHKi2ifYToDD4K?usp=sharing',
   },
   {
-    title: 'Top 33.29% — LeetCode',
+    title: 'Top 37.2% — LeetCode',
     subtitle: 'Competitive Programming',
-    description: 'Solved 230+ LeetCode problems with a Maximum Contest Rating of 1545, ranking in the Top 33.29% of contest participants.',
+    description: 'Solved 290+ LeetCode problems with a Maximum Contest Rating of 1694, ranking in the Top 37.2% of contest participants.',
     year: '2026',
     icon: '💻',
     type: 'coding',
@@ -357,11 +419,11 @@ export const CODING_PROFILES = [
     username: 'pradeep-p',
     url: 'https://leetcode.com/u/Pradeep_129/',
     stats: [
-      { label: 'Max Rating', value: '1570' },
+      { label: 'Max Rating', value: '1694' },
       { label: 'Global Rank', value: '282,884' },
-      { label: 'Problems', value: '250+' },
+      { label: 'Problems', value: '290+' },
     ],
-    color: '#FFA116',
+    color: '#E5E7EB',
     description: 'Active competitive programmer with strong DSA skills.',
   },
   {
@@ -369,9 +431,9 @@ export const CODING_PROFILES = [
     username: 'pradeep-p',
     url: 'https://www.skillrack.com/faces/resume.xhtml?id=515026&key=d076f1612d9df2fbd128810aab7d4f3d9b7a853c',
     stats: [
-      { label: 'Rank', value: '15,624' },
-      { label: 'Problems', value: '1,194+' },
-      { label: 'Score', value: 'Elite' },
+      { label: 'Rank', value: '16,274' },
+      { label: 'Problems', value: '1,194' },
+      { label: 'Code Tests', value: '58' },
     ],
     color: '#5DA9FF',
     description: 'Consistent problem solver with 1194+ solutions submitted.',
@@ -400,25 +462,32 @@ export const CODING_PROFILES = [
 
 export const CERTIFICATIONS = [
   {
+    title: 'Organizational Behaviour',
+    issuer: 'NPTEL',
+    year: '2026',
+    color: '#4B91F1',
+    url: 'https://drive.google.com/file/d/1Rk-7CrMmzKkwLgaslAIuFEU0En1PHr42/view?usp=sharing',
+  },
+  {
     title: 'Oracle Java Foundations',
     issuer: 'Oracle',
     year: '2025',
-    color: '#F80000',
+    color: '#9CA3AF',
     url: 'https://drive.google.com/file/d/1oWLtrodi7XMp5aiJ0utcsCHcVXe1qDiI/view?usp=sharing',
   },
   {
-    title: 'AWS Cloud Practitioner Practice Exam',
+    title: 'AWS Certified Cloud Practitioner',
     issuer: 'AWS',
     year: '2026',
-    color: '#FF9900',
-    url: 'https://drive.google.com/file/d/1UUBtlFYzEOeWu5BID8fDKsAYti41wRC1/view?usp=sharing',
+    color: '#7DD3FC',
+    url: 'https://drive.google.com/file/d/1eEVa-_Y5dkPHciaQ1-POsc42gNWi7BGQ/view?usp=sharing',
   },
   {
     title: 'Design Thinking (Elite)',
     issuer: 'NPTEL (IITM)',
     year: '2026',
     color: '#4B91F1',
-    url: 'https://drive.google.com/file/d/1X87Y8gh64n7QgieeS7hn_eLi40uiWc0d/view?usp=sharing',
+    url: 'https://drive.google.com/file/d/1x-0o8lc83LD1TwK2buzOaA6kNZ3E4GLr/view?usp=sharing',
   },
   {
     title: 'SQL (Basic & Intermediate)',
@@ -438,7 +507,7 @@ export const CERTIFICATIONS = [
     title: 'Programming Fundamentals (C/C++)',
     issuer: 'IIT Bombay',
     year: '2024',
-    color: '#FF6B35',
+    color: '#A78BFA',
     url: 'https://drive.google.com/drive/folders/137xuj58anuu5BHuCyuEgYynJaCVRxLsE?usp=sharing',
   },
   // ── Add certifications below ──
@@ -448,7 +517,7 @@ export const NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
+  { label: 'Work', href: '#projects' },
   { label: 'Experience', href: '#experience' },
   { label: 'Achievements', href: '#achievements' },
   { label: 'Contact', href: '#contact' },
