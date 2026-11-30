@@ -1,10 +1,15 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { PROJECTS, PERSONAL_INFO } from '../data/portfolio';
 import { useFocus } from '../context/useFocus';
+import { useMotionMode } from '../hooks/useMotionMode';
+import { EASE } from '../lib/motion';
 import SpotlightCard from './ui/SpotlightCard';
 import Reveal from './ui/Reveal';
 import SectionHead from './ui/SectionHead';
+import { Stagger } from './ui/Stagger';
+import Tilt from './ui/Tilt';
 import ProjectDrawer, { CoverArt } from './ProjectDrawer';
 import { GithubIcon } from './Icons';
 
@@ -180,7 +185,7 @@ function ProjectCard({ project, isMatched, isDimmed, onSelect }) {
                   >
                     <GithubIcon size={13} />
                     <span>GitHub</span>
-                    <ArrowUpRight size={12} />
+                    <ArrowUpRight size={12} className="arrow-ne" />
                   </a>
                 )}
                 {project.live && (
@@ -197,13 +202,13 @@ function ProjectCard({ project, isMatched, isDimmed, onSelect }) {
                     }}
                   >
                     <span>Live</span>
-                    <ArrowUpRight size={12} />
+                    <ArrowUpRight size={12} className="arrow-ne" />
                   </a>
                 )}
               </div>
 
               <span
-                className="font-mono"
+                className="font-mono details-arrow"
                 style={{
                   fontSize: '11px',
                   color: 'var(--text-muted)',
@@ -223,12 +228,22 @@ function ProjectCard({ project, isMatched, isDimmed, onSelect }) {
 export default function Projects() {
   const [filter, setFilter] = useState('All');
   const { activeSkill, selectedProject, setSelectedProject } = useFocus();
+  const full = useMotionMode() === 'full';
 
   const allTags = ['All', ...new Set(PROJECTS.flatMap((p) => p.tags))];
   const filtered =
     filter === 'All'
       ? PROJECTS
       : PROJECTS.filter((p) => p.tags.includes(filter));
+
+  const chipVariants = {
+    hidden: { opacity: 0, y: full ? 8 : 0 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4, ease: EASE.out },
+    },
+  };
 
   return (
     <section
@@ -238,91 +253,94 @@ export default function Projects() {
       style={{ position: 'relative' }}
     >
       <div className="content-wrap">
-        <Reveal>
-          <SectionHead
-            id="projects-heading"
-            n="03"
-            label="Work"
-            title="Selected"
-            em="work"
-          />
+        <SectionHead
+          id="projects-heading"
+          n="03"
+          label="Work"
+          title="Selected"
+          em="work"
+        />
 
-          {/* Filter chips */}
-          <div
-            className="flex flex-wrap gap-2"
-            style={{ marginBottom: '28px' }}
-          >
-            {allTags.map((tag) => {
-              const isSelected = filter === tag;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setFilter(tag)}
-                  className="tag focus-ring"
-                  style={{
-                    cursor: 'pointer',
-                    borderColor: isSelected
-                      ? 'var(--accent)'
-                      : 'var(--line)',
-                    color: isSelected
-                      ? 'var(--text-primary)'
-                      : 'var(--text-secondary)',
-                    background: isSelected
-                      ? 'var(--accent-soft)'
-                      : 'transparent',
-                    transition:
-                      'border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease',
-                  }}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
+        {/* Filter chips */}
+        <Stagger
+          step={0.03}
+          className="flex flex-wrap gap-2"
+          style={{ marginBottom: '28px' }}
+        >
+          {allTags.map((tag) => {
+            const isSelected = filter === tag;
+            return (
+              <motion.button
+                key={tag}
+                type="button"
+                variants={chipVariants}
+                onClick={() => setFilter(tag)}
+                className="tag focus-ring"
+                style={{
+                  cursor: 'pointer',
+                  borderColor: isSelected
+                    ? 'var(--accent)'
+                    : 'var(--line)',
+                  color: isSelected
+                    ? 'var(--text-primary)'
+                    : 'var(--text-secondary)',
+                  background: isSelected
+                    ? 'var(--accent-soft)'
+                    : 'transparent',
+                  transition:
+                    'border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease',
+                }}
+              >
+                {tag}
+              </motion.button>
+            );
+          })}
+        </Stagger>
 
-          {/* Grid: 2 columns desktop, 1 column mobile */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            {filtered.map((project, index) => {
-              const isMatched = activeSkill
-                ? projectMatchesSkill(project, activeSkill)
-                : false;
-              const isDimmed = Boolean(activeSkill) && !isMatched;
+        {/* Grid: 2 columns desktop, 1 column mobile */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          {filtered.map((project, index) => {
+            const isMatched = activeSkill
+              ? projectMatchesSkill(project, activeSkill)
+              : false;
+            const isDimmed = Boolean(activeSkill) && !isMatched;
 
-              return (
-                <Reveal
-                  key={project.id}
-                  delay={(index % 2) * 0.08}
-                  className="h-full"
-                >
+            return (
+              <Reveal
+                key={project.id}
+                delay={(index % 2) * 0.08}
+                className="h-full"
+              >
+                <Tilt max={4}>
                   <ProjectCard
                     project={project}
                     isMatched={isMatched}
                     isDimmed={isDimmed}
                     onSelect={setSelectedProject}
                   />
-                </Reveal>
-              );
-            })}
-          </div>
+                </Tilt>
+              </Reveal>
+            );
+          })}
+        </div>
 
-          {/* Quiet GitHub link */}
+        {/* Quiet GitHub link */}
+        <Reveal>
           <div style={{ marginTop: '32px' }}>
             <a
               href={PERSONAL_INFO.github}
               target="_blank"
               rel="noreferrer"
-              className="font-mono focus-ring inline-flex items-center gap-1.5"
+              className="font-mono focus-ring link-draw inline-flex items-center gap-1.5"
               style={{
                 fontSize: '0.8rem',
                 color: 'var(--text-secondary)',
                 textDecoration: 'none',
-                borderBottom: '1px solid var(--line)',
                 paddingBottom: '2px',
               }}
             >
               <span>All repositories on GitHub</span>
-              <ArrowUpRight size={14} />
+              <ArrowUpRight size={14} className="arrow-ne" />
             </a>
           </div>
         </Reveal>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail,
   Phone,
@@ -12,14 +12,18 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolio';
+import { useMotionMode } from '../hooks/useMotionMode';
+import { EASE, DUR } from '../lib/motion';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import SpotlightCard from './ui/SpotlightCard';
-import Reveal from './ui/Reveal';
 import SectionHead from './ui/SectionHead';
+import { Stagger, Item, useItemVariants } from './ui/Stagger';
+import Magnetic from './ui/Magnetic';
 
 function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [status, setStatus] = useState('idle');
+  const full = useMotionMode() === 'full';
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -198,56 +202,98 @@ function ContactForm() {
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={status === 'sending' || status === 'success'}
-        className="btn-primary focus-ring"
-        style={{
-          padding: '12px 24px',
-          opacity: status === 'sending' ? 0.7 : 1,
-        }}
-      >
-        {status === 'idle' && (
-          <>
-            <Send size={14} />
-            <span>Send Message</span>
-          </>
+      <Magnetic style={{ display: 'block' }}>
+        <button
+          type="submit"
+          disabled={status === 'sending' || status === 'success'}
+          className="btn-primary focus-ring w-full"
+          style={{
+            padding: '12px 24px',
+            opacity: status === 'sending' ? 0.7 : 1,
+          }}
+        >
+          {status === 'idle' && (
+            <>
+              <Send size={14} />
+              <span>Send Message</span>
+            </>
+          )}
+          {status === 'sending' && (
+            <>
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+                style={{
+                  width: 15,
+                  height: 15,
+                  border: '2px solid rgba(7, 8, 11, 0.25)',
+                  borderTopColor: '#07080B',
+                  borderRadius: '50%',
+                }}
+              />
+              <span>Sending...</span>
+            </>
+          )}
+          {status === 'success' && (
+            <>
+              <CheckCircle2 size={14} />
+              <span>Message Sent!</span>
+            </>
+          )}
+          {status === 'error' && (
+            <>
+              <AlertCircle size={14} />
+              <span>Try Again</span>
+            </>
+          )}
+        </button>
+      </Magnetic>
+
+      <AnimatePresence mode="wait">
+        {(status === 'success' || status === 'error') && (
+          <motion.div
+            key={status}
+            role="status"
+            aria-live="polite"
+            initial={full ? { opacity: 0, y: 8 } : { opacity: 0 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={full ? { opacity: 0, y: -4 } : { opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE.out }}
+            className="font-mono"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              border: '1px solid var(--line)',
+              background: 'var(--bg-secondary)',
+              fontSize: '12px',
+              color: status === 'success' ? 'var(--accent)' : 'var(--text-secondary)',
+            }}
+          >
+            {status === 'success' ? (
+              <>
+                <CheckCircle2 size={14} />
+                <span>Thanks for reaching out — I&apos;ll reply soon.</span>
+              </>
+            ) : (
+              <>
+                <AlertCircle size={14} />
+                <span>Something went wrong. Please try again.</span>
+              </>
+            )}
+          </motion.div>
         )}
-        {status === 'sending' && (
-          <>
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
-              style={{
-                width: 15,
-                height: 15,
-                border: '2px solid rgba(7, 8, 11, 0.25)',
-                borderTopColor: '#07080B',
-                borderRadius: '50%',
-              }}
-            />
-            <span>Sending...</span>
-          </>
-        )}
-        {status === 'success' && (
-          <>
-            <CheckCircle2 size={14} />
-            <span>Message Sent!</span>
-          </>
-        )}
-        {status === 'error' && (
-          <>
-            <AlertCircle size={14} />
-            <span>Try Again</span>
-          </>
-        )}
-      </button>
+      </AnimatePresence>
     </form>
   );
 }
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
+  const leftVariants = useItemVariants({ x: -16, y: 0 });
+  const rightVariants = useItemVariants({ x: 18, y: 0 });
 
   const handleCopyEmail = async () => {
     try {
@@ -294,195 +340,206 @@ export default function Contact() {
       style={{ position: 'relative' }}
     >
       <div className="content-wrap">
-        <Reveal>
-          <SectionHead
-            id="contact-heading"
-            n="06"
-            label="Contact"
-            title="Let's build something"
-            em="useful"
-          />
+        <SectionHead
+          id="contact-heading"
+          n="06"
+          label="Contact"
+          title="Let's build something"
+          em="useful"
+        />
 
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 items-start">
-            {/* Left column: contact rows + status box */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {/* Email row with Copy button */}
-              <SpotlightCard
-                style={{
-                  padding: '16px 20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                }}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 items-start">
+          {/* Left column: contact rows + status box */}
+          <Stagger
+            step={0.07}
+            style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+          >
+            {/* Email row with Copy button */}
+            <SpotlightCard
+              as={motion.div}
+              variants={leftVariants}
+              style={{
+                padding: '16px 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
+              <a
+                href={`mailto:${PERSONAL_INFO.email}`}
+                className="focus-ring flex items-center gap-3.5 min-w-0"
+                style={{ textDecoration: 'none', flex: 1 }}
               >
-                <a
-                  href={`mailto:${PERSONAL_INFO.email}`}
-                  className="focus-ring flex items-center gap-3.5 min-w-0"
-                  style={{ textDecoration: 'none', flex: 1 }}
-                >
-                  <div
-                    style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '10px',
-                      border: '1px solid var(--line)',
-                      background: 'var(--bg-secondary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <Mail size={15} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      className="font-mono"
-                      style={{
-                        fontSize: '10.5px',
-                        letterSpacing: '0.1em',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      EMAIL
-                    </div>
-                    <div
-                      className="truncate"
-                      style={{
-                        fontSize: '0.9rem',
-                        color: 'var(--text-primary)',
-                        fontWeight: 500,
-                      }}
-                    >
-                      {PERSONAL_INFO.email}
-                    </div>
-                  </div>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                  className="font-mono focus-ring inline-flex items-center gap-1.5 shrink-0"
+                <div
                   style={{
-                    padding: '6px 12px',
-                    borderRadius: '9999px',
-                    border: '1px solid var(--line-strong)',
-                    background: 'transparent',
-                    color: copied ? 'var(--accent)' : 'var(--text-secondary)',
-                    fontSize: '11px',
-                    cursor: 'pointer',
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--line)',
+                    background: 'var(--bg-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    color: 'var(--text-secondary)',
                   }}
                 >
-                  {copied ? (
-                    <>
-                      <Check size={12} />
-                      <span>Copied ✓</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </SpotlightCard>
+                  <Mail size={15} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    className="font-mono"
+                    style={{
+                      fontSize: '10.5px',
+                      letterSpacing: '0.1em',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    EMAIL
+                  </div>
+                  <div
+                    className="truncate link-draw inline-block"
+                    style={{
+                      fontSize: '0.9rem',
+                      color: 'var(--text-primary)',
+                      fontWeight: 500,
+                    }}
+                  >
+                    {PERSONAL_INFO.email}
+                  </div>
+                </div>
+              </a>
 
-              {/* Other contact rows */}
-              {rows.map(({ icon: Icon, label, value, href }) => {
-                const isExternal = href?.startsWith('http');
-                const inner = (
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label="Copy email address"
+                className="font-mono focus-ring inline-flex items-center gap-1.5 shrink-0"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--line-strong)',
+                  background: 'transparent',
+                  color: copied ? 'var(--accent)' : 'var(--text-secondary)',
+                  fontSize: '11px',
+                  cursor: 'pointer',
+                  transition: `border-color ${DUR.micro}s ease, color ${DUR.micro}s ease`,
+                }}
+              >
+                {copied ? (
                   <>
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div
-                        style={{
-                          width: '36px',
-                          height: '36px',
-                          borderRadius: '10px',
-                          border: '1px solid var(--line)',
-                          background: 'var(--bg-secondary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        <Icon size={15} />
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          className="font-mono"
-                          style={{
-                            fontSize: '10.5px',
-                            letterSpacing: '0.1em',
-                            color: 'var(--text-muted)',
-                          }}
-                        >
-                          {label}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '0.9rem',
-                            color: 'var(--text-primary)',
-                            fontWeight: 500,
-                          }}
-                        >
-                          {value}
-                        </div>
-                      </div>
-                    </div>
-                    {isExternal && (
-                      <ArrowUpRight
-                        size={14}
-                        style={{ color: 'var(--text-muted)', flexShrink: 0 }}
-                      />
-                    )}
+                    <Check size={12} />
+                    <span>Copied ✓</span>
                   </>
-                );
+                ) : (
+                  <>
+                    <Copy size={12} />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </SpotlightCard>
 
-                if (href) {
-                  return (
-                    <SpotlightCard
-                      key={label}
-                      as="a"
-                      href={href}
-                      target={isExternal ? '_blank' : undefined}
-                      rel={isExternal ? 'noreferrer' : undefined}
-                      className="focus-ring"
+            {/* Other contact rows */}
+            {rows.map(({ icon: Icon, label, value, href }) => {
+              const isExternal = href?.startsWith('http');
+              const inner = (
+                <>
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div
                       style={{
-                        padding: '16px 20px',
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '10px',
+                        border: '1px solid var(--line)',
+                        background: 'var(--bg-secondary)',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        textDecoration: 'none',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        color: 'var(--text-secondary)',
                       }}
                     >
-                      {inner}
-                    </SpotlightCard>
-                  );
-                }
+                      <Icon size={15} />
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div
+                        className="font-mono"
+                        style={{
+                          fontSize: '10.5px',
+                          letterSpacing: '0.1em',
+                          color: 'var(--text-muted)',
+                        }}
+                      >
+                        {label}
+                      </div>
+                      <div
+                        className={href ? 'link-draw inline-block' : undefined}
+                        style={{
+                          fontSize: '0.9rem',
+                          color: 'var(--text-primary)',
+                          fontWeight: 500,
+                        }}
+                      >
+                        {value}
+                      </div>
+                    </div>
+                  </div>
+                  {isExternal && (
+                    <ArrowUpRight
+                      size={14}
+                      className="arrow-ne"
+                      style={{ color: 'var(--text-muted)', flexShrink: 0 }}
+                    />
+                  )}
+                </>
+              );
 
+              if (href) {
                 return (
                   <SpotlightCard
                     key={label}
+                    as={motion.a}
+                    variants={leftVariants}
+                    href={href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noreferrer' : undefined}
+                    className="focus-ring"
                     style={{
                       padding: '16px 20px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: '12px',
+                      textDecoration: 'none',
                     }}
                   >
                     {inner}
                   </SpotlightCard>
                 );
-              })}
+              }
 
-              {/* Status box */}
+              return (
+                <SpotlightCard
+                  key={label}
+                  as={motion.div}
+                  variants={leftVariants}
+                  style={{
+                    padding: '16px 20px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                  }}
+                >
+                  {inner}
+                </SpotlightCard>
+              );
+            })}
+
+            {/* Status box */}
+            <Item x={-16} y={0}>
               <div
                 style={{
                   display: 'flex',
@@ -509,27 +566,36 @@ export default function Contact() {
                   Currently available for new opportunities
                 </p>
               </div>
-            </div>
+            </Item>
+          </Stagger>
 
-            {/* Right column: form */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <SpotlightCard style={{ padding: '28px' }}>
-                <h3
-                  className="font-space"
-                  style={{
-                    fontSize: '1.1rem',
-                    fontWeight: 600,
-                    color: 'var(--text-primary)',
-                    marginBottom: '20px',
-                  }}
-                >
-                  Send a Message
-                </h3>
-                <ContactForm />
-              </SpotlightCard>
-            </div>
-          </div>
-        </Reveal>
+          {/* Right column: form */}
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.12 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+          >
+            <SpotlightCard
+              as={motion.div}
+              variants={rightVariants}
+              style={{ padding: '28px' }}
+            >
+              <h3
+                className="font-space"
+                style={{
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                  marginBottom: '20px',
+                }}
+              >
+                Send a Message
+              </h3>
+              <ContactForm />
+            </SpotlightCard>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

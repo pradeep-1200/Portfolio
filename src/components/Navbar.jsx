@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useScroll, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useScroll } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
 import { useScrollSpy } from '../hooks/useScrollSpy';
 import { useFocus } from '../context/useFocus';
+import { useMotionMode } from '../hooks/useMotionMode';
+import { EASE, DUR } from '../lib/motion';
 import ResumeMenu from './ui/ResumeMenu';
+import Scramble from './ui/Scramble';
 import { GithubIcon, LinkedinIcon, LeetcodeIcon } from './Icons';
 
 const INDEX_LINKS = NAV_LINKS.filter((l) => l.href !== '#home');
@@ -20,7 +23,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const { setPaletteOpen, introDone } = useFocus();
-  const reduced = useReducedMotion();
+  const full = useMotionMode() === 'full';
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -51,9 +54,9 @@ export default function Navbar() {
       {/* Desktop Sticky Left Index Rail (>= 1024px) */}
       <motion.aside
         aria-label="Primary navigation"
-        initial={reduced ? false : { opacity: 0, x: -16 }}
-        animate={introDone ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, x: full ? -16 : 0 }}
+        animate={introDone ? { opacity: 1, x: 0 } : { opacity: 0, x: full ? -16 : 0 }}
+        transition={{ duration: DUR.reveal, ease: EASE.out }}
         className="hidden lg:flex flex-col justify-between sticky top-0 h-screen"
         style={{
           padding: '32px 24px',
@@ -111,7 +114,7 @@ export default function Navbar() {
                   marginTop: '2px',
                 }}
               >
-                Full Stack · Flutter
+                <Scramble text="Full Stack · Flutter" run={introDone} />
               </div>
             </div>
           </a>
@@ -142,14 +145,29 @@ export default function Navbar() {
             />
           </div>
 
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <motion.ul
+            initial="hidden"
+            animate={introDone ? 'show' : 'hidden'}
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: 0.05, delayChildren: 0.35 } },
+            }}
+            style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}
+          >
             {INDEX_LINKS.map((link, idx) => {
               const id = link.href.replace('#', '');
               const isActive = active === id;
               const num = String(idx + 1).padStart(2, '0');
 
               return (
-                <li key={link.href} style={{ position: 'relative' }}>
+                <motion.li
+                  key={link.href}
+                  style={{ position: 'relative' }}
+                  variants={{
+                    hidden: { opacity: 0, x: full ? -10 : 0 },
+                    show: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE.out } },
+                  }}
+                >
                   {isActive && (
                     <motion.span
                       layoutId="railActiveMarker"
@@ -174,7 +192,7 @@ export default function Navbar() {
                       e.preventDefault();
                       handleNavClick(link.href);
                     }}
-                    className="focus-ring"
+                    className={`focus-ring rail-link${isActive ? ' is-active' : ''}`}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -189,7 +207,7 @@ export default function Navbar() {
                     }}
                   >
                     <span
-                      className="font-mono"
+                      className="font-mono rail-num"
                       style={{
                         fontSize: '0.7rem',
                         color: isActive ? 'var(--accent)' : 'var(--text-muted)',
@@ -198,12 +216,12 @@ export default function Navbar() {
                     >
                       {num}
                     </span>
-                    <span>{link.label}</span>
+                    <span className="rail-label">{link.label}</span>
                   </a>
-                </li>
+                </motion.li>
               );
             })}
-          </ul>
+          </motion.ul>
         </nav>
 
         {/* Bottom: Status + Command Palette hint + Resume Menu + Socials */}
@@ -287,9 +305,9 @@ export default function Navbar() {
 
       {/* Mobile Slim Top Bar (< 1024px) */}
       <motion.header
-        initial={reduced ? false : { opacity: 0, y: -12 }}
-        animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: full ? -12 : 0 }}
+        animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: full ? -12 : 0 }}
+        transition={{ duration: DUR.reveal, ease: EASE.out }}
         className="lg:hidden sticky top-0 z-40"
         style={{
           background: 'rgba(7, 8, 11, 0.85)',
@@ -397,7 +415,7 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: DUR.micro }}
             className="lg:hidden fixed inset-0 z-50 flex flex-col justify-between"
             style={{
               background: '#07080B',
@@ -454,14 +472,28 @@ export default function Navbar() {
 
             {/* Large numbered links */}
             <nav aria-label="Mobile sections" style={{ margin: '24px 0' }}>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <motion.ul
+                initial="hidden"
+                animate="show"
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } },
+                }}
+                style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}
+              >
                 {INDEX_LINKS.map((link, idx) => {
                   const id = link.href.replace('#', '');
                   const isActive = active === id;
                   const num = String(idx + 1).padStart(2, '0');
 
                   return (
-                    <li key={link.href}>
+                    <motion.li
+                      key={link.href}
+                      variants={{
+                        hidden: { opacity: 0, y: full ? 18 : 0 },
+                        show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE.out } },
+                      }}
+                    >
                       <button
                         type="button"
                         onClick={() => handleNavClick(link.href)}
@@ -494,14 +526,19 @@ export default function Navbar() {
                         </span>
                         <span>{link.label}</span>
                       </button>
-                    </li>
+                    </motion.li>
                   );
                 })}
-              </ul>
+              </motion.ul>
             </nav>
 
             {/* Bottom: Resume menu + Socials */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <motion.div
+              initial={{ opacity: 0, y: full ? 10 : 0 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: full ? 0.52 : 0.1, ease: EASE.out }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+            >
               <ResumeMenu variant="full" align="left" direction="up" />
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -529,7 +566,7 @@ export default function Navbar() {
                   </a>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

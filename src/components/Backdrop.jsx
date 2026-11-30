@@ -1,18 +1,22 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { useFocus } from '../context/useFocus';
+import { useMotionMode } from '../hooks/useMotionMode';
 
 /**
- * Quiet Dark ambient backdrop: faint dot grid + restrained cool glows.
+ * Quiet Dark ambient backdrop: faint dot grid + restrained cool glows with subtle scroll parallax.
  */
 export default function Backdrop() {
   const { introDone } = useFocus();
-  const reduced = useReducedMotion();
+  const full = useMotionMode() === 'full';
+  const { scrollYProgress } = useScroll();
+  const mintY = useTransform(scrollYProgress, [0, 1], [0, full ? -90 : 0]);
+  const indigoY = useTransform(scrollYProgress, [0, 1], [0, full ? 70 : 0]);
 
   return (
     <motion.div
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none"
-      initial={reduced ? false : { opacity: 0 }}
+      initial={{ opacity: 0 }}
       animate={{ opacity: introDone ? 1 : 0 }}
       transition={{ duration: 1.2 }}
       style={{ zIndex: 0, overflow: 'hidden' }}
@@ -33,7 +37,7 @@ export default function Backdrop() {
       />
 
       {/* Mint top-left glow */}
-      <div
+      <motion.div
         style={{
           position: 'absolute',
           top: '-18%',
@@ -46,11 +50,12 @@ export default function Backdrop() {
           background:
             'radial-gradient(circle, rgba(94,234,212,0.06) 0%, transparent 70%)',
           filter: 'blur(40px)',
+          y: mintY,
         }}
       />
 
       {/* Indigo bottom-right glow */}
-      <div
+      <motion.div
         style={{
           position: 'absolute',
           bottom: '-20%',
@@ -63,6 +68,7 @@ export default function Backdrop() {
           background:
             'radial-gradient(circle, rgba(129,140,248,0.05) 0%, transparent 70%)',
           filter: 'blur(48px)',
+          y: indigoY,
         }}
       />
     </motion.div>

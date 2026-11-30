@@ -8,10 +8,13 @@ import {
   Check,
   ArrowUpRight,
   Compass,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
 import { useFocus } from '../context/useFocus';
+import { useMotionMode } from '../hooks/useMotionMode';
+import { EASE, DUR } from '../lib/motion';
 
 function triggerDownload(href, filename) {
   const a = document.createElement('a');
@@ -23,7 +26,14 @@ function triggerDownload(href, filename) {
 }
 
 export default function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, introDone } = useFocus();
+  const {
+    paletteOpen,
+    setPaletteOpen,
+    introDone,
+    motionEnabled,
+    setMotionEnabled,
+  } = useFocus();
+  const full = useMotionMode() === 'full';
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -78,6 +88,18 @@ export default function CommandPalette() {
       },
     };
 
+    const motionToggleItem = {
+      id: 'action-toggle-motion',
+      group: 'Preferences',
+      label: motionEnabled ? 'Turn animations off' : 'Turn animations on',
+      hint: 'motion',
+      icon: Sparkles,
+      action: () => {
+        setMotionEnabled((v) => !v);
+        setPaletteOpen(false);
+      },
+    };
+
     const socialItems = [
       {
         id: 'social-github',
@@ -109,8 +131,8 @@ export default function CommandPalette() {
       },
     }));
 
-    return [...navItems, ...resumeItems, contactItem, ...socialItems];
-  }, [copiedEmail, setPaletteOpen]);
+    return [...navItems, ...resumeItems, contactItem, motionToggleItem, ...socialItems];
+  }, [copiedEmail, motionEnabled, setMotionEnabled, setPaletteOpen]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -216,7 +238,7 @@ export default function CommandPalette() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: DUR.micro }}
             onClick={() => setPaletteOpen(false)}
             style={{
               position: 'absolute',
@@ -229,10 +251,10 @@ export default function CommandPalette() {
           {/* Palette surface */}
           <motion.div
             ref={dialogRef}
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            initial={full ? { opacity: 0, y: 8, scale: 0.98 } : { opacity: 0 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            exit={full ? { opacity: 0, y: 6, scale: 0.98 } : { opacity: 0 }}
+            transition={{ duration: 0.25, ease: EASE.out }}
             style={{
               position: 'relative',
               width: '100%',

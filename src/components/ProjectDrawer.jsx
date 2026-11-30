@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowUpRight, ExternalLink } from 'lucide-react';
+import { useMotionMode } from '../hooks/useMotionMode';
+import { EASE, DUR } from '../lib/motion';
 import { GithubIcon } from './Icons';
 
 function getProjectInitials(title) {
@@ -16,6 +18,7 @@ function getProjectInitials(title) {
 }
 
 export function CoverArt({ project, className = '', style }) {
+  const full = useMotionMode() === 'full';
   const initials = getProjectInitials(project.title);
 
   return (
@@ -58,6 +61,7 @@ export function CoverArt({ project, className = '', style }) {
       {/* Two soft circles in project.color at 20% opacity */}
       <div
         aria-hidden="true"
+        className="cover-blob cover-blob-a"
         style={{
           position: 'absolute',
           top: '-22%',
@@ -72,6 +76,7 @@ export function CoverArt({ project, className = '', style }) {
       />
       <div
         aria-hidden="true"
+        className="cover-blob cover-blob-b"
         style={{
           position: 'absolute',
           bottom: '-28%',
@@ -102,7 +107,14 @@ export function CoverArt({ project, className = '', style }) {
           opacity: 0.9,
         }}
       >
-        {initials}
+        <motion.span
+          initial={full ? { opacity: 0, scale: 0.9 } : { opacity: 0 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, ease: EASE.out }}
+        >
+          <span className="cover-initials">{initials}</span>
+        </motion.span>
       </div>
 
       {/* Tech count chip bottom-right */}
@@ -128,9 +140,19 @@ export function CoverArt({ project, className = '', style }) {
 }
 
 export default function ProjectDrawer({ project, onClose }) {
+  const full = useMotionMode() === 'full';
   const drawerRef = useRef(null);
   const closeBtnRef = useRef(null);
   const prevFocusedRef = useRef(null);
+
+  const detailItem = {
+    hidden: { opacity: 0, y: full ? 12 : 0 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: DUR.ui, ease: EASE.out },
+    },
+  };
 
   useEffect(() => {
     if (!project) return undefined;
@@ -193,7 +215,7 @@ export default function ProjectDrawer({ project, onClose }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.3 }}
             onClick={onClose}
             style={{
               position: 'absolute',
@@ -206,10 +228,10 @@ export default function ProjectDrawer({ project, onClose }) {
           {/* Drawer panel */}
           <motion.div
             ref={drawerRef}
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            initial={full ? { x: '100%' } : { opacity: 0 }}
+            animate={full ? { x: 0 } : { opacity: 1 }}
+            exit={full ? { x: '100%' } : { opacity: 0 }}
+            transition={{ duration: full ? 0.45 : DUR.micro, ease: EASE.out }}
             style={{
               position: 'relative',
               width: '100%',
@@ -280,7 +302,18 @@ export default function ProjectDrawer({ project, onClose }) {
             />
 
             {/* Details */}
-            <div
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: {},
+                show: {
+                  transition: {
+                    staggerChildren: 0.05,
+                    delayChildren: full ? 0.2 : 0,
+                  },
+                },
+              }}
               style={{
                 padding: '28px 24px 40px',
                 display: 'flex',
@@ -288,7 +321,7 @@ export default function ProjectDrawer({ project, onClose }) {
                 gap: '24px',
               }}
             >
-              <div>
+              <motion.div variants={detailItem}>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span
                     className="font-mono"
@@ -316,9 +349,10 @@ export default function ProjectDrawer({ project, onClose }) {
                 >
                   {project.title}
                 </h3>
-              </div>
+              </motion.div>
 
-              <p
+              <motion.p
+                variants={detailItem}
                 style={{
                   color: 'var(--text-secondary)',
                   fontSize: '0.96rem',
@@ -326,11 +360,11 @@ export default function ProjectDrawer({ project, onClose }) {
                 }}
               >
                 {project.longDescription || project.description}
-              </p>
+              </motion.p>
 
               {/* Features */}
               {project.features && project.features.length > 0 && (
-                <div>
+                <motion.div variants={detailItem}>
                   <div
                     className="font-mono"
                     style={{
@@ -367,11 +401,11 @@ export default function ProjectDrawer({ project, onClose }) {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </motion.div>
               )}
 
               {/* All tech chips */}
-              <div>
+              <motion.div variants={detailItem}>
                 <div
                   className="font-mono"
                   style={{
@@ -391,11 +425,12 @@ export default function ProjectDrawer({ project, onClose }) {
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Action buttons: only render when link is not null */}
               {(project.github || project.live) && (
-                <div
+                <motion.div
+                  variants={detailItem}
                   className="flex flex-wrap gap-3 pt-2"
                   style={{ borderTop: '1px solid var(--line)', paddingTop: '20px' }}
                 >
@@ -409,7 +444,7 @@ export default function ProjectDrawer({ project, onClose }) {
                     >
                       <GithubIcon size={15} />
                       <span>GitHub</span>
-                      <ArrowUpRight size={14} />
+                      <ArrowUpRight size={14} className="arrow-ne" />
                     </a>
                   )}
                   {project.live && (
@@ -422,12 +457,12 @@ export default function ProjectDrawer({ project, onClose }) {
                     >
                       <ExternalLink size={14} />
                       <span>Live</span>
-                      <ArrowUpRight size={14} />
+                      <ArrowUpRight size={14} className="arrow-ne" />
                     </a>
                   )}
-                </div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       )}

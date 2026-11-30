@@ -5,6 +5,7 @@ import Backdrop from './components/Backdrop';
 import MouseGlow from './components/MouseGlow';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import TechMarquee from './components/TechMarquee';
 import About from './components/About';
 import Skills from './components/Skills';
 import Projects from './components/Projects';
@@ -32,6 +33,7 @@ export default function App() {
           <div className="app-main">
             <main>
               <Hero />
+              <TechMarquee />
               <About />
               <Skills />
               <Projects />

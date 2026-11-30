@@ -127,11 +127,12 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: 20px;
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+  transition: border-color .3s ease, background-color .25s ease, translate .35s cubic-bezier(.22,1,.36,1), opacity .25s ease;
 }
 
 .glass-card:hover {
   border-color: var(--line-strong);
+  translate: 0 -2px;
 }
 
 .spot {
@@ -196,7 +197,7 @@ body {
   opacity: 0.92;
 }
 
-.btn-primary:active { transform: translateY(0); }
+.btn-primary:active { transform: translateY(0) scale(0.98); }
 
 .btn-secondary {
   background: transparent;
@@ -262,6 +263,12 @@ body {
   padding: 4px 11px;
   letter-spacing: 0.04em;
   display: inline-block;
+  transition: border-color .25s ease, color .25s ease, translate .25s ease;
+}
+
+.tag:hover {
+  border-color: var(--accent);
+  translate: 0 -1px;
 }
 
 .tag-purple {
@@ -400,13 +407,34 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* ── Visitor switch: ⌘K → "Turn animations off" sets <html data-motion="off"> ── */
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
+
+/* ── Motion polish ── */
+.btn-secondary:active { transform: translateY(0) scale(0.98); }
+.btn-primary svg, .btn-secondary svg { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.btn-primary:hover svg, .btn-secondary:hover svg { transform: translateY(2px); }
+.arrow-ne { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+a:hover > .arrow-ne, button:hover > .arrow-ne, .glass-card:hover .arrow-ne { transform: translate(2px, -2px); }
+.link-draw { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s cubic-bezier(.22,1,.36,1); }
+.link-draw:hover, .link-draw:focus-visible { background-size: 100% 1px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.cover-blob { transition: transform 1s cubic-bezier(.22,1,.36,1); }
+.glass-card:hover .cover-blob-a { transform: translate(10px, -8px) scale(1.08); }
+.glass-card:hover .cover-blob-b { transform: translate(-10px, 8px) scale(1.08); }
+.cover-initials { display: inline-block; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.glass-card:hover .cover-initials { transform: scale(1.05); }
+.rail-num { transition: color .2s ease; }
+.rail-label { display: inline-block; transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.rail-link:hover .rail-num { color: var(--accent) !important; }
+.rail-link:hover .rail-label { transform: translateX(3px); }
+.details-arrow { display: inline-block; transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.glass-card:hover .details-arrow { transform: translateX(4px); }
+.back-top .arrow-up { display: inline-block; transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.back-top:hover .arrow-up { transform: translateY(-3px); }
+@media (hover: none) { .glass-card:hover, .tag:hover, .rail-link:hover .rail-label, .glass-card:hover .details-arrow, .back-top:hover .arrow-up { translate: none; transform: none; } }
