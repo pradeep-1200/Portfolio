@@ -29,7 +29,6 @@ function projectMatchesSkill(project, skillName) {
 }
 
 function ProjectCard({ project, isMatched, isDimmed, onSelect }) {
-  const isWide = project.featured;
   const visibleTech = project.tech.slice(0, 4);
   const extraCount = project.tech.length - visibleTech.length;
 
@@ -45,29 +44,19 @@ function ProjectCard({ project, isMatched, isDimmed, onSelect }) {
           onSelect(project);
         }
       }}
-      className={`focus-ring overflow-hidden cursor-pointer ${
-        isWide ? 'md:col-span-2' : ''
-      }`}
+      className="focus-ring overflow-hidden cursor-pointer h-full"
       style={{
-        display: 'grid',
-        gridTemplateColumns: isWide ? undefined : '1fr',
         opacity: isDimmed ? 0.35 : 1,
         borderColor: isMatched ? 'var(--accent)' : undefined,
         transition:
           'opacity 0.25s ease, border-color 0.25s ease, transform 0.25s ease',
       }}
     >
-      <div
-        className={
-          isWide
-            ? 'grid grid-cols-1 md:grid-cols-[1.05fr_1fr] h-full'
-            : 'flex flex-col h-full'
-        }
-      >
+      <div className="flex flex-col h-full">
         <CoverArt
           project={project}
           style={{
-            borderBottom: isWide ? undefined : '1px solid var(--line)',
+            borderBottom: '1px solid var(--line)',
           }}
         />
 
@@ -102,20 +91,6 @@ function ProjectCard({ project, isMatched, isDimmed, onSelect }) {
               >
                 {project.date}
               </span>
-
-              {project.featured && (
-                <span
-                  className="font-mono"
-                  style={{
-                    fontSize: '11px',
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: 'var(--accent)',
-                  }}
-                >
-                  Featured
-                </span>
-              )}
             </div>
 
             <h3
@@ -307,21 +282,26 @@ export default function Projects() {
           </div>
 
           {/* Grid: 2 columns desktop, 1 column mobile */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filtered.map((project) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            {filtered.map((project, index) => {
               const isMatched = activeSkill
                 ? projectMatchesSkill(project, activeSkill)
                 : false;
               const isDimmed = Boolean(activeSkill) && !isMatched;
 
               return (
-                <ProjectCard
+                <Reveal
                   key={project.id}
-                  project={project}
-                  isMatched={isMatched}
-                  isDimmed={isDimmed}
-                  onSelect={setSelectedProject}
-                />
+                  delay={(index % 2) * 0.08}
+                  className="h-full"
+                >
+                  <ProjectCard
+                    project={project}
+                    isMatched={isMatched}
+                    isDimmed={isDimmed}
+                    onSelect={setSelectedProject}
+                  />
+                </Reveal>
               );
             })}
           </div>

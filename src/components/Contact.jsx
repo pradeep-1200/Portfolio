@@ -16,7 +16,6 @@ import { GithubIcon, LinkedinIcon } from './Icons';
 import SpotlightCard from './ui/SpotlightCard';
 import Reveal from './ui/Reveal';
 import SectionHead from './ui/SectionHead';
-import ResumeMenu from './ui/ResumeMenu';
 
 function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -512,7 +511,7 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Right column: form + ResumeMenu */}
+            {/* Right column: form */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <SpotlightCard style={{ padding: '28px' }}>
                 <h3
@@ -528,8 +527,6 @@ export default function Contact() {
                 </h3>
                 <ContactForm />
               </SpotlightCard>
-
-              <ResumeMenu variant="full" align="left" direction="up" />
             </div>
           </div>
         </Reveal>

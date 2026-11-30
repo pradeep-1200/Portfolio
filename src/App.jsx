@@ -1,5 +1,6 @@
 import './index.css';
 import { FocusProvider } from './context/FocusContext';
+import IntroLoader from './components/IntroLoader';
 import Backdrop from './components/Backdrop';
 import MouseGlow from './components/MouseGlow';
 import Navbar from './components/Navbar';
@@ -17,6 +18,8 @@ export default function App() {
   return (
     <FocusProvider>
       <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--bg-primary)' }}>
+        <IntroLoader />
+
         {/* Layer 0: Quiet Dark ambient backdrop */}
         <Backdrop />
 

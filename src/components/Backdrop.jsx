@@ -1,11 +1,20 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import { useFocus } from '../context/useFocus';
+
 /**
  * Quiet Dark ambient backdrop: faint dot grid + restrained cool glows.
  */
 export default function Backdrop() {
+  const { introDone } = useFocus();
+  const reduced = useReducedMotion();
+
   return (
-    <div
+    <motion.div
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none"
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: introDone ? 1 : 0 }}
+      transition={{ duration: 1.2 }}
       style={{ zIndex: 0, overflow: 'hidden' }}
     >
       {/* Faint 28px dot grid with radial mask */}
@@ -56,6 +65,6 @@ export default function Backdrop() {
           filter: 'blur(48px)',
         }}
       />
-    </div>
+    </motion.div>
   );
 }

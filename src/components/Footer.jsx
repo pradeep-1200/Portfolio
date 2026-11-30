@@ -1,6 +1,5 @@
 import { PERSONAL_INFO, NAV_LINKS } from '../data/portfolio';
 import { GithubIcon, LinkedinIcon, LeetcodeIcon, SkillrackIcon } from './Icons';
-import ResumeMenu from './ui/ResumeMenu';
 
 const FOOTER_SOCIALS = [
   { label: 'GitHub', href: PERSONAL_INFO.github, Icon: GithubIcon },
@@ -64,7 +63,7 @@ export default function Footer() {
 
           {/* Middle: NAV_LINKS */}
           <nav aria-label="Footer navigation">
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2" style={{ listStyle: 'none' }}>
+            <ul className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-2" style={{ listStyle: 'none' }}>
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <button
@@ -94,7 +93,7 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* Right: Socials + compact ResumeMenu opening upward */}
+          {/* Right: Socials */}
           <div className="flex flex-wrap items-center gap-2.5">
             {FOOTER_SOCIALS.map(({ label, href, Icon }) => (
               <a
@@ -128,8 +127,6 @@ export default function Footer() {
                 <Icon size={14} />
               </a>
             ))}
-
-            <ResumeMenu variant="pill" align="right" direction="up" />
           </div>
         </div>
 

@@ -290,22 +290,6 @@ export default function ProjectDrawer({ project, onClose }) {
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  {project.featured && (
-                    <span
-                      className="font-mono"
-                      style={{
-                        fontSize: '11px',
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        color: 'var(--accent)',
-                      }}
-                    >
-                      Featured
-                    </span>
-                  )}
-                  {project.featured && (
-                    <span style={{ color: 'var(--text-muted)' }}>·</span>
-                  )}
                   <span
                     className="font-mono"
                     style={{

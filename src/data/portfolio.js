@@ -2,6 +2,9 @@
 //  PORTFOLIO DATA — Edit this file to update all content
 // ============================================================
 
+// Displayed GitHub numbers (real count on 29 Nov 2026: 40 public repos, 38 own projects). Change here only.
+export const GITHUB_COUNTS = { repositories: 35, projects: 20 };
+
 export const PERSONAL_INFO = {
   name: 'Pradeep P',
   firstName: 'Pradeep',
@@ -45,10 +48,10 @@ export const PERSONAL_INFO = {
 };
 
 export const STATS = [
-  { label: 'Projects Built', value: 25, suffix: '+' },
+  { label: 'Projects Built', value: GITHUB_COUNTS.projects, suffix: '+' },
   { label: 'Hackathons', value: 9, suffix: '+' },
   { label: 'Leetcode Problems Solved', value: 290, suffix: '+' },
-  { label: 'Certifications', value: 7, suffix: '' },
+  { label: 'Certifications', value: 8, suffix: '' },
 ];
 
 export const EDUCATION = [
@@ -177,50 +180,6 @@ export const EXPERIENCE = [
 
 export const PROJECTS = [
   {
-    id: 'diana',
-    title: 'Diana',
-    subtitle: 'Interactive Desktop Pet',
-    description:
-      'Windows desktop companion with sprite animation, a mood and memory system, and a Rust physics engine for drag, gravity and taskbar collision, built to stay light on battery and RAM.',
-    longDescription:
-      'Windows desktop companion with sprite animation, a mood and memory system, and a Rust physics engine for drag, gravity and taskbar collision, built to stay light on battery and RAM.',
-    tech: ['Tauri', 'Rust', 'TypeScript', 'SQLite'],
-    features: [
-      'Sprite animation',
-      'Mood and memory system',
-      'Rust physics engine for drag, gravity and taskbar collision',
-      'Built to stay light on battery and RAM',
-    ],
-    github: 'https://github.com/pradeep-1200/Diana-.git',
-    live: null,
-    date: 'November 2026',
-    tags: ['Desktop', 'Rust', 'Tauri'],
-    color: '#C4B5FD',
-    featured: true,
-  },
-  {
-    id: 'maram-milk',
-    title: 'Maram Milk',
-    subtitle: 'Franchise Management System',
-    description:
-      'Milk franchise management system for delivery staff attendance, inventory tracking, route assignments, petrol allowances, financial ledgers, and end-of-day bottle reconciliation with inventory validation.',
-    longDescription:
-      'Milk franchise management system for delivery staff attendance, inventory tracking, route assignments, petrol allowances, financial ledgers, and end-of-day bottle reconciliation with inventory validation.',
-    tech: ['Flutter', 'Dart', 'Riverpod', 'Node.js', 'TypeScript', 'Express.js', 'PostgreSQL', 'Prisma'],
-    features: [
-      'Delivery staff attendance',
-      'Inventory tracking and route assignments',
-      'Petrol allowances and financial ledgers',
-      'End-of-day bottle reconciliation with inventory validation',
-    ],
-    github: 'https://github.com/pradeep-1200/Maram-Milk-Franchise.git',
-    live: null,
-    date: 'October 2026',
-    tags: ['Flutter', 'Full Stack', 'PostgreSQL'],
-    color: '#22D3EE',
-    featured: true,
-  },
-  {
     id: 'aclc',
     title: 'ACLC',
     subtitle: 'Adaptive Cognitive Learning Classroom',
@@ -310,49 +269,48 @@ export const PROJECTS = [
     featured: false,
   },
   {
-    id: 'pulselink',
-    title: 'PulseLink',
-    subtitle: 'Offline-First Mobile Messaging',
+    id: 'diana',
+    title: 'Diana',
+    subtitle: 'Interactive Desktop Pet',
     description:
-      'Offline-first mobile messaging application featuring a modern chat interface, encrypted local storage, and a peer-to-peer communication architecture designed for secure nearby messaging.',
+      'Windows desktop companion with sprite animation, a mood and memory system, and a Rust physics engine for drag, gravity and taskbar collision, built to stay light on battery and RAM.',
     longDescription:
-      'A secure, offline-first mobile messaging app that allows users to communicate without internet access using peer-to-peer architecture and encrypted local storage.',
-    tech: ['Flutter', 'Dart', 'Riverpod', 'Hive', 'GoRouter'],
+      'Windows desktop companion with sprite animation, a mood and memory system, and a Rust physics engine for drag, gravity and taskbar collision, built to stay light on battery and RAM.',
+    tech: ['Tauri', 'Rust', 'TypeScript', 'SQLite'],
     features: [
-      'Offline-first peer-to-peer messaging',
-      'Encrypted local storage',
-      'Modern chat interface',
-      'Secure nearby communication',
+      'Sprite animation',
+      'Mood and memory system',
+      'Rust physics engine for drag, gravity and taskbar collision',
+      'Built to stay light on battery and RAM',
     ],
-    github: 'https://github.com/pradeep-1200/PulseLink.git',
+    github: 'https://github.com/pradeep-1200/Diana-.git',
     live: null,
-    date: 'July 2026',
-    tags: ['Flutter', 'Mobile', 'Offline'],
-    color: '#4ADE80',
-    featured: false,
+    date: 'November 2026',
+    tags: ['Desktop', 'Rust', 'Tauri'],
+    color: '#C4B5FD',
+    featured: true,
   },
   {
-    id: 'webchat',
-    title: 'WebChat',
-    subtitle: 'Real-time Messaging Platform',
+    id: 'maram-milk',
+    title: 'Maram Milk',
+    subtitle: 'Franchise Management System',
     description:
-      'WebChat is a real-time messaging platform enabling authenticated users to connect, manage friends, and exchange instant messages through a responsive and interactive interface.',
+      'Milk franchise management system for delivery staff attendance, inventory tracking, route assignments, petrol allowances, financial ledgers, and end-of-day bottle reconciliation with inventory validation.',
     longDescription:
-      'A full-stack real-time chat application featuring room-based messaging, friend management, and seamless authentication — built for performance and scalability.',
-    tech: ['ReactJS', 'Node.js', 'Express', 'Socket.IO', 'MongoDB'],
+      'Milk franchise management system for delivery staff attendance, inventory tracking, route assignments, petrol allowances, financial ledgers, and end-of-day bottle reconciliation with inventory validation.',
+    tech: ['Flutter', 'Dart', 'Riverpod', 'Node.js', 'TypeScript', 'Express.js', 'PostgreSQL', 'Prisma'],
     features: [
-      'JWT Authentication & Authorization',
-      'Real-time messaging with Socket.IO',
-      'Friend management system',
-      'Responsive adaptive UI',
-      'Message persistence with MongoDB',
+      'Delivery staff attendance',
+      'Inventory tracking and route assignments',
+      'Petrol allowances and financial ledgers',
+      'End-of-day bottle reconciliation with inventory validation',
     ],
-    github: 'https://github.com/pradeep-1200/webchat',
+    github: 'https://github.com/pradeep-1200/Maram-Milk-Franchise.git',
     live: null,
-    date: 'October 2025',
-    tags: ['Full Stack', 'Real-time', 'MERN'],
-    color: '#60A5FA',
-    featured: false,
+    date: 'October 2026',
+    tags: ['Flutter', 'Full Stack', 'PostgreSQL'],
+    color: '#22D3EE',
+    featured: true,
   },
   // ── Add more projects below this comment ──
   // {
@@ -405,7 +363,7 @@ export const ACHIEVEMENTS = [
   {
     title: 'Elite Certifications',
     subtitle: 'NPTEL, Oracle & HackerRank',
-    description: 'Earned NPTEL Elite (Design Thinking), Oracle Java Foundations, and HackerRank SQL certifications.',
+    description: 'Earned NPTEL Elite (Design Thinking) and NPTEL Organizational Behaviour, along with Oracle Java Foundations and HackerRank SQL certifications.',
     year: '2025-2026',
     icon: '📜',
     type: 'coding',
@@ -443,8 +401,8 @@ export const CODING_PROFILES = [
     username: 'pradeep-1200',
     url: 'https://github.com/pradeep-1200',
     stats: [
-      { label: 'Repositories', value: '30+' },
-      { label: 'Projects', value: '25+' },
+      { label: 'Repositories', value: GITHUB_COUNTS.repositories + '+' },
+      { label: 'Projects', value: GITHUB_COUNTS.projects + '+' },
       { label: 'Commits', value: '500+' },
     ],
     color: '#ffffff',
@@ -473,7 +431,14 @@ export const CERTIFICATIONS = [
     issuer: 'Oracle',
     year: '2025',
     color: '#9CA3AF',
-    url: 'https://drive.google.com/file/d/1oWLtrodi7XMp5aiJ0utcsCHcVXe1qDiI/view?usp=sharing',
+    url: 'https://drive.google.com/file/d/1CtEKeZgjygQyLjcld7DjOGARX3BIl0tr/view?usp=sharing',
+  },
+  {
+    title: 'Java Certification',
+    issuer: 'Udemy',
+    year: '2025',
+    color: '#A435F0',
+    url: 'https://drive.google.com/file/d/1kkCY4oWxmyk8uyQVkjALV1W6ieb9AcJQ/view?usp=sharing',
   },
   {
     title: 'AWS Certified Cloud Practitioner',

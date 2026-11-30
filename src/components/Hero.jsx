@@ -1,14 +1,15 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { PERSONAL_INFO, PROJECTS } from '../data/portfolio';
 import { TypeWriter } from '../hooks/useAnimations';
 import { useClock } from '../hooks/useClock';
 import { useFocus } from '../context/useFocus';
 import SpotlightCard from './ui/SpotlightCard';
-import ResumeMenu from './ui/ResumeMenu';
 import { GithubIcon, LinkedinIcon, LeetcodeIcon } from './Icons';
 
-const NOW_BUILDING = PROJECTS.slice(0, 2);
+const NOW_BUILDING = ['diana', 'maram-milk']
+  .map((id) => PROJECTS.find((p) => p.id === id))
+  .filter(Boolean);
 
 const MOBILE_SOCIALS = [
   { label: 'GitHub', href: PERSONAL_INFO.github, Icon: GithubIcon },
@@ -16,9 +17,23 @@ const MOBILE_SOCIALS = [
   { label: 'LeetCode', href: PERSONAL_INFO.leetcode, Icon: LeetcodeIcon },
 ];
 
+const EASE = [0.22, 1, 0.36, 1];
+
+const fadeUp = (delay = 0) => ({
+  hide: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, delay, ease: EASE } },
+});
+
+const maskRise = (delay = 0) => ({
+  hide: { y: '110%' },
+  show: { y: '0%', transition: { duration: 0.9, delay, ease: EASE } },
+});
+
 export default function Hero() {
   const istTime = useClock();
-  const { setSelectedProject } = useFocus();
+  const { setSelectedProject, introDone } = useFocus();
+  const reduced = useReducedMotion();
+  const show = introDone ? 'show' : 'hide';
 
   const scrollToProjects = () => {
     document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
@@ -43,9 +58,9 @@ export default function Hero() {
       <div className="content-wrap" style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
         {/* Top meta row */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          variants={fadeUp(0.05)}
+          initial={reduced ? false : 'hide'}
+          animate={show}
           className="flex flex-wrap items-center justify-between gap-3"
         >
           <div
@@ -95,12 +110,7 @@ export default function Hero() {
           className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] gap-10 lg:gap-12 items-end"
         >
           {/* Left column */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
-          >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <h1
               id="home-heading"
               className="font-space"
@@ -112,26 +122,58 @@ export default function Hero() {
                 color: 'var(--text-primary)',
               }}
             >
-              <span style={{ display: 'block' }}>Pradeep</span>
               <span
                 style={{
                   display: 'block',
-                  fontSize: 'clamp(1.65rem, 3.8vw, 3rem)',
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.2,
-                  marginTop: '0.45rem',
+                  overflow: 'hidden',
+                  paddingBottom: '0.14em',
+                  marginBottom: '-0.14em',
                 }}
               >
-                <span className="serif-em">full-stack</span>
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>
-                  {' '}
-                  &amp; mobile engineer
-                </span>
+                <motion.span
+                  style={{ display: 'block' }}
+                  variants={maskRise(0.1)}
+                  initial={reduced ? false : 'hide'}
+                  animate={show}
+                >
+                  Pradeep
+                </motion.span>
+              </span>
+
+              <span
+                style={{
+                  display: 'block',
+                  overflow: 'hidden',
+                  paddingBottom: '0.14em',
+                  marginBottom: '-0.14em',
+                }}
+              >
+                <motion.span
+                  variants={maskRise(0.22)}
+                  initial={reduced ? false : 'hide'}
+                  animate={show}
+                  style={{
+                    display: 'block',
+                    fontSize: 'clamp(1.65rem, 3.8vw, 3rem)',
+                    letterSpacing: '-0.025em',
+                    lineHeight: 1.2,
+                    marginTop: '0.45rem',
+                  }}
+                >
+                  <span className="serif-em">full-stack</span>
+                  <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>
+                    {' '}
+                    &amp; mobile engineer
+                  </span>
+                </motion.span>
               </span>
             </h1>
 
             {/* Typing roles */}
-            <div
+            <motion.div
+              variants={fadeUp(0.38)}
+              initial={reduced ? false : 'hide'}
+              animate={show}
               className="flex items-center gap-2.5 min-h-[1.75rem]"
               style={{ fontSize: '0.95rem' }}
             >
@@ -145,17 +187,22 @@ export default function Hero() {
                 className="font-mono"
                 style={{ color: 'var(--accent)', fontWeight: 500 }}
               >
-                <TypeWriter
-                  sequences={PERSONAL_INFO.roles}
-                  speed={65}
-                  deleteSpeed={35}
-                  pauseMs={2000}
-                />
+                {introDone && (
+                  <TypeWriter
+                    sequences={PERSONAL_INFO.roles}
+                    speed={65}
+                    deleteSpeed={35}
+                    pauseMs={2000}
+                  />
+                )}
               </span>
-            </div>
+            </motion.div>
 
             {/* Summary */}
-            <p
+            <motion.p
+              variants={fadeUp(0.46)}
+              initial={reduced ? false : 'hide'}
+              animate={show}
               style={{
                 maxWidth: '560px',
                 color: 'var(--text-secondary)',
@@ -164,10 +211,15 @@ export default function Hero() {
               }}
             >
               {PERSONAL_INFO.summary}
-            </p>
+            </motion.p>
 
             {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <motion.div
+              variants={fadeUp(0.54)}
+              initial={reduced ? false : 'hide'}
+              animate={show}
+              className="flex flex-wrap items-center gap-3 pt-1"
+            >
               <button
                 type="button"
                 onClick={scrollToProjects}
@@ -177,31 +229,26 @@ export default function Hero() {
                 <ArrowDown size={15} />
               </button>
 
-              <ResumeMenu variant="pill" align="left" />
-
               <a
                 href="#contact"
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToContact();
                 }}
-                className="focus-ring"
-                style={{
-                  padding: '10px 16px',
-                  borderRadius: '9999px',
-                  color: 'var(--text-secondary)',
-                  fontSize: '0.875rem',
-                  fontWeight: 500,
-                  textDecoration: 'none',
-                  transition: 'color 0.2s ease',
-                }}
+                className="btn-secondary focus-ring"
+                style={{ textDecoration: 'none' }}
               >
                 Contact
               </a>
-            </div>
+            </motion.div>
 
             {/* Mobile-only social links (desktop has them in the left rail) */}
-            <div className="flex lg:hidden items-center gap-2.5 pt-1">
+            <motion.div
+              variants={fadeUp(0.6)}
+              initial={reduced ? false : 'hide'}
+              animate={show}
+              className="flex lg:hidden items-center gap-2.5 pt-1"
+            >
               {MOBILE_SOCIALS.map(({ label, href, Icon }) => (
                 <a
                   key={label}
@@ -225,14 +272,22 @@ export default function Hero() {
                   <Icon size={15} />
                 </a>
               ))}
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
           {/* Right column: Now Building card */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            variants={{
+              hide: { opacity: 0, y: 18, scale: 0.98 },
+              show: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: { duration: 0.7, delay: 0.6, ease: EASE },
+              },
+            }}
+            initial={reduced ? false : 'hide'}
+            animate={show}
             className="w-full"
           >
             <SpotlightCard style={{ padding: '20px' }}>

@@ -23,7 +23,7 @@ function triggerDownload(href, filename) {
 }
 
 export default function CommandPalette() {
-  const { paletteOpen, setPaletteOpen } = useFocus();
+  const { paletteOpen, setPaletteOpen, introDone } = useFocus();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -126,6 +126,7 @@ export default function CommandPalette() {
   // Global Ctrl/Cmd + K shortcut
   useEffect(() => {
     const onGlobalKeyDown = (e) => {
+      if (!introDone) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
@@ -133,7 +134,7 @@ export default function CommandPalette() {
     };
     window.addEventListener('keydown', onGlobalKeyDown);
     return () => window.removeEventListener('keydown', onGlobalKeyDown);
-  }, [setPaletteOpen]);
+  }, [introDone, setPaletteOpen]);
 
   // Focus trap, body scroll lock, Escape, restore focus
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useScroll } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
 import { useScrollSpy } from '../hooks/useScrollSpy';
@@ -19,7 +19,8 @@ export default function Navbar() {
   const active = useScrollSpy(120);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
-  const { setPaletteOpen } = useFocus();
+  const { setPaletteOpen, introDone } = useFocus();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -48,8 +49,11 @@ export default function Navbar() {
   return (
     <>
       {/* Desktop Sticky Left Index Rail (>= 1024px) */}
-      <aside
+      <motion.aside
         aria-label="Primary navigation"
+        initial={reduced ? false : { opacity: 0, x: -16 }}
+        animate={introDone ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="hidden lg:flex flex-col justify-between sticky top-0 h-screen"
         style={{
           padding: '32px 24px',
@@ -279,10 +283,13 @@ export default function Navbar() {
             ))}
           </div>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Mobile Slim Top Bar (< 1024px) */}
-      <header
+      <motion.header
+        initial={reduced ? false : { opacity: 0, y: -12 }}
+        animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="lg:hidden sticky top-0 z-40"
         style={{
           background: 'rgba(7, 8, 11, 0.85)',
@@ -378,7 +385,7 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Full-Screen Sheet */}
       <AnimatePresence>
